@@ -953,7 +953,7 @@
 	},
 	{
 		"name": "sampling-planning",
-		"version": "0.2.0",
+		"version": "0.3.0",
 		"repo": "sunsided/sampling-planning",
 		"description": "Sampling-based motion planning for no_std: RRT, RRT*, RRT-Connect, PRM, SPARS, FMT*, BIT*, ABIT*, AIT*, EIT*, SST and KPIECE",
 		"license": "MIT OR Apache-2.0",

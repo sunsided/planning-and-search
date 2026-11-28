@@ -16,7 +16,7 @@ procedure start-batch()
   if c-best < ∞ then
     prune(T, X-sample, c-best)                  ▷ drop states with g-hat + h-hat ≥ c-best
   X-sample ← X-sample ∪ sample-informed(m, c-best)
-  r ← radius(|V(T)| + |X-sample|)
+  r ← radius(|V(T)| + |X-sample|, μ(informed set))   ▷ shrinks with the informed measure, as OMPL
   k ← k₀
   Q-F ← ∅
   restart-reverse()
