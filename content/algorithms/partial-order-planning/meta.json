@@ -1,0 +1,44 @@
+{
+	"description": "Partial-order causal-link (POCL) planning searches in plan space instead of state space. A search node is a partial plan: steps, ordering constraints between them, causal links that record which step supplies which precondition of a later step, and the open conditions that no link supports yet. Two sentinel steps frame every plan, one whose effects are the initial state and one whose preconditions are the goal. Each expansion repairs one flaw. A threat, a step that could undo a causal link because nothing orders it outside the link, is repaired first, by ordering the step before the link's producer (demotion) or after its consumer (promotion). Otherwise the open condition with the fewest ways to support it is repaired, by a link from an existing step that can come before the consumer or from a new step for each operator that achieves it. A partial plan without flaws is a solution, and any order of its steps that respects the constraints reaches the goal, so independent steps stay unordered. In `miniplan` the planner is grounded, so steps are operators and there are no variable bindings. The search is best-first, ranked by the steps' cost (at least 1 each) plus an estimate per open condition: h^add as in VHPOP by default, or h^max, goal count as in SNLP and UCPOP, or zero. It is sound and complete for STRIPS with negative preconditions, but not optimal, and since plan space is infinite an unsolvable task usually ends at a search limit.",
+	"papers": [
+		{
+			"authors": "David McAllester, David Rosenblitt",
+			"title": "Systematic Nonlinear Planning",
+			"year": 1991,
+			"venue": "AAAI Conference on Artificial Intelligence",
+			"doi": null,
+			"arxiv": null,
+			"url": "https://cdn.aaai.org/AAAI/1991/AAAI91-099.pdf",
+			"role": "introduces"
+		},
+		{
+			"authors": "J. Scott Penberthy, Daniel S. Weld",
+			"title": "UCPOP: A Sound, Complete, Partial Order Planner for ADL",
+			"year": 1992,
+			"venue": "International Conference on Principles of Knowledge Representation and Reasoning (KR)",
+			"doi": null,
+			"arxiv": null,
+			"url": "https://homes.cs.washington.edu/~weld/papers/ucpop-kr92.pdf",
+			"role": "extends"
+		},
+		{
+			"authors": "Håkan L. S. Younes, Reid G. Simmons",
+			"title": "VHPOP: Versatile Heuristic Partial Order Planner",
+			"year": 2003,
+			"venue": "Journal of Artificial Intelligence Research",
+			"doi": "10.1613/jair.1136",
+			"arxiv": null,
+			"url": null,
+			"role": "extends"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "h-add",
+			"name": null,
+			"relation": "combines",
+			"source": "miniplan, src/search/pop.rs: \"Each positive open condition costs its h^add value from the initial state (VHPOP's `ADD` ranking).\""
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,29 @@
+algorithm Lifted-Successors(T, s)
+  input: lifted task T with action schemas and static facts, state s as the true fluent atoms
+  output: every action applicable in s with its cost
+  for each schema A in T do
+    β ← empty binding of the parameters of A
+    Join(A, s, β, 1)
+procedure Join(A, s, β, i)
+  if i > number of positive precondition atoms of A then
+    Bind-Free(A, s, β)
+    return
+  p ← atom number i of A's join order   ▷ fewest new parameters first, static atoms among equals
+  if every parameter of p is bound in β then
+    if p under β is true in s or the static facts then
+      Join(A, s, β, i + 1)
+    return
+  for each true tuple t of the predicate of p do
+    if t matches p under β and every newly bound object has its parameter's type then
+      Join(A, s, β extended by p = t, i + 1)
+procedure Bind-Free(A, s, β)
+  if every parameter is bound in β then
+    if the equalities and inequalities of A hold under β and no negative precondition atom of A is true in s then
+      emit(action A(β), cost(A))
+    return
+  x ← first parameter unbound in β
+  for each object o of the type of x do
+    Bind-Free(A, s, β extended by x = o)
+function Apply(s, A(β))
+  s′ ← s minus the delete effects of A under β
+  return s′ plus the add effects of A under β   ▷ deletes before adds, as PDDL does

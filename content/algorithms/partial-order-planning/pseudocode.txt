@@ -1,0 +1,36 @@
+algorithm POP(task, rank)
+  input: grounded STRIPS task with negative preconditions, ranking of open conditions
+  output: a plan with the ordering constraints it needs, or unsolvable
+  P₀ ← steps {INIT, GOAL}, INIT ≺ GOAL, no links, every goal literal open at GOAL
+  OPEN ← {P₀}
+  while OPEN ≠ ∅ do
+    P ← pop OPEN with least cost(P) + Σ rank(c) over the open conditions c of P
+    if P has a threat (s, l) then   ▷ the first link l some step s may undo
+      CHILDREN ← Resolve-Threat(P, s, l)
+    else if P has an open condition then
+      c ← the open condition with the fewest resolvers, the latest on ties
+      CHILDREN ← Resolve-Open(P, c)
+    else
+      return Linearize(P)
+    for each P′ in CHILDREN do
+      if Σ rank(c) over the open conditions c of P′ < ∞ then   ▷ relaxed-unreachable: no completion
+        insert(OPEN, P′)
+  return unsolvable
+function Resolve-Threat(P, s, l)
+  CHILDREN ← ∅
+  if producer(l) ≠ INIT then
+    add P with s ≺ producer(l) to CHILDREN, unless that forms a cycle   ▷ demotion
+  if consumer(l) ≠ GOAL then
+    add P with consumer(l) ≺ s to CHILDREN, unless that forms a cycle   ▷ promotion
+  return CHILDREN
+function Resolve-Open(P, c)
+  CHILDREN ← ∅
+  for each step s of P that achieves literal(c) and is not after consumer(c) do
+    add P with link s → consumer(c) and s ≺ consumer(c) to CHILDREN
+  for each operator o that achieves literal(c) do
+    s ← new step for o, after INIT and before GOAL, its preconditions open
+    add P with s, link s → consumer(c) and s ≺ consumer(c) to CHILDREN
+  return CHILDREN
+function Linearize(P)
+  L ← topological order of the steps, lowest step index first among the ready ones
+  return the operators of L, with the transitive reduction of ≺ on L

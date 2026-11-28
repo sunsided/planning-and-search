@@ -1,0 +1,17 @@
+{
+	"description": "Lifted successor generation finds the actions applicable in a state of a PDDL task without grounding the task first. A grounder instantiates every action schema for every typed binding of its parameters up front, which blows up on tasks with many objects or high-arity actions. The lifted generator keeps the schemas and, for each state, treats a schema's positive precondition as a database query over the atoms true in the state plus the static facts. It joins the precondition atoms one at a time in a fixed order, each atom binding new parameters to the objects of a matching true tuple, and backtracks on a mismatch. The order is chosen once per schema: repeatedly the atom that binds the fewest new parameters, static atoms first among equals. Parameters that no positive atom binds then range over every object of their type, and a complete binding is kept if its equalities, inequalities and negative precondition hold. The successor applies the deletes before the adds, as PDDL does. In `miniplan` the same join, with the negative precondition ignored, drives the lifted delete-relaxation heuristics, and the lifted planners give the same plans and operator names as the grounded ones.",
+	"papers": [
+		{
+			"authors": "Augusto B. Corrêa, Florian Pommerening, Malte Helmert, Guillem Francès",
+			"title": "Lifted Successor Generation Using Query Optimization Techniques",
+			"year": 2020,
+			"venue": "International Conference on Automated Planning and Scheduling (ICAPS)",
+			"doi": "10.1609/icaps.v30i1.6648",
+			"arxiv": null,
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [],
+	"trace": null
+}

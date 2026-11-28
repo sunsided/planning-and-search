@@ -476,15 +476,23 @@
 	},
 	{
 		"name": "miniplan",
-		"version": "0.3.0",
+		"version": "0.4.1",
 		"repo": "sunsided/miniplan",
-		"description": "Grounded classical PDDL planner library with breadth-first, A*, greedy best-first and bidirectional search and h^FF, h^add and h^max heuristics",
+		"description": "Classical PDDL planner library: grounded breadth-first, A*, greedy best-first, bidirectional and partial-order search, and lifted search without grounding, with h^FF, h^add and h^max heuristics",
 		"license": "EUPL-1.2",
 		"msrv": "1.88",
 		"keywords": ["pddl", "planning", "planner", "a-star", "classical-planning"],
 		"deps": [
 			{
+				"name": "heuristic-search",
+				"kind": "normal"
+			},
+			{
 				"name": "pddl",
+				"kind": "normal"
+			},
+			{
+				"name": "width-search",
 				"kind": "normal"
 			}
 		],
@@ -507,6 +515,7 @@
 		"algorithms": [
 			"a-star",
 			"bae-star",
+			"bfws-f5",
 			"bidirectional-bfs",
 			"bidirectional-dijkstra",
 			"breadth-first-search",
@@ -515,7 +524,11 @@
 			"h-add",
 			"h-ff",
 			"h-max",
-			"nbs"
+			"iw",
+			"lifted-successor-generation",
+			"nbs",
+			"partial-order-planning",
+			"siw"
 		],
 		"about": "who"
 	},

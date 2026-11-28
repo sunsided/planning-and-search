@@ -74,6 +74,12 @@
 				"items": ["Astar"],
 				"feature": null,
 				"summary": "A* with pluggable heuristics over the grounded task (optimal)."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedSearch", "LiftedAlgorithm"],
+				"feature": null,
+				"summary": "Lifted A* over the action schemas, without grounding, run by heuristic-search; optimal with `hmax`, `zero` or `blind`."
 			}
 		]
 	},
@@ -400,7 +406,7 @@
 				"crate": "miniplan",
 				"items": ["Bae"],
 				"feature": null,
-				"summary": "Heuristic-guided Bidirectional A* with Error over the grounded task."
+				"summary": "Heuristic-guided Bidirectional A* with Error over the grounded task; `b` only orders expansions, and the search stops on the frontier bound, since its backward `h_opposite` is a goal-side relaxed cost rather than the forward heuristic."
 			}
 		]
 	},
@@ -536,6 +542,12 @@
 				"items": ["bfws_r"],
 				"feature": null,
 				"summary": "BFWS(⟨w_{#g,#r}, #g⟩), where #r counts relaxed-plan facts reached, recomputed whenever the goal count drops."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedWidth", "WidthAlgorithm"],
+				"feature": null,
+				"summary": "Lifted BFWS(f5) over the action schemas, without grounding, with the fluent atoms as novelty features, run by width-search."
 			}
 		]
 	},
@@ -712,6 +724,12 @@
 				"items": ["bfs"],
 				"feature": null,
 				"summary": "Breadth-first search over a user-described graph."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedSearch", "LiftedAlgorithm"],
+				"feature": null,
+				"summary": "Lifted breadth-first search over the action schemas, without grounding, run by heuristic-search (fewest steps)."
 			}
 		]
 	},
@@ -1774,6 +1792,12 @@
 				"items": ["GoalCountHeuristic"],
 				"feature": null,
 				"summary": "Counts the unsatisfied goal facts of a state."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedHeuristic"],
+				"feature": null,
+				"summary": "Counts the unsatisfied goal literals of a lifted state, positive and negative."
 			}
 		]
 	},
@@ -1822,6 +1846,12 @@
 				"items": ["gbfs"],
 				"feature": null,
 				"summary": "Greedy best-first search ordered by the heuristic alone."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedSearch", "LiftedAlgorithm"],
+				"feature": null,
+				"summary": "Lifted greedy best-first search over the action schemas, without grounding, run by heuristic-search."
 			}
 		]
 	},
@@ -1939,6 +1969,12 @@
 				"items": ["HAdd"],
 				"feature": null,
 				"summary": "Delete-relaxation heuristic summing the goal fact costs."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedHeuristic"],
+				"feature": null,
+				"summary": "h^add over the lifted delete relaxation: the action schemas fire as rules on the atoms reached so far, without grounding."
 			}
 		]
 	},
@@ -1966,6 +2002,12 @@
 				"items": ["HFf"],
 				"feature": null,
 				"summary": "Cost of a relaxed plan extracted from h_add best supporters, with preferred operators."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedHeuristic"],
+				"feature": null,
+				"summary": "Cost of a relaxed plan extracted from the lifted h^add exploration of the action schemas, without grounding."
 			}
 		]
 	},
@@ -1993,6 +2035,12 @@
 				"items": ["HMax"],
 				"feature": null,
 				"summary": "Admissible delete-relaxation heuristic: the cost of the most expensive goal fact."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedHeuristic"],
+				"feature": null,
+				"summary": "h^max over the lifted delete relaxation: the action schemas fire as rules on the atoms reached so far, without grounding (admissible)."
 			}
 		]
 	},
@@ -2337,6 +2385,12 @@
 				"items": ["iw", "iterated_width"],
 				"feature": null,
 				"summary": "IW(k) is breadth-first search that drops every non-goal state with novelty greater than k; iterated width runs IW(1), IW(2), ... until one succeeds."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedWidth", "WidthAlgorithm"],
+				"feature": null,
+				"summary": "Lifted IW(1) and IW(2) over the action schemas, without grounding, with the fluent atoms as novelty features, run by width-search."
 			}
 		]
 	},
@@ -2534,6 +2588,21 @@
 				"items": ["Config", "reduced_task"],
 				"feature": null,
 				"summary": "Optional simulation-based leaf reduction that removes superfluous leaf transitions in a sound order, with a reduced task for heuristics."
+			}
+		]
+	},
+	{
+		"slug": "lifted-successor-generation",
+		"name": "Lifted successor generation",
+		"aliases": ["lifted planning", "join-based successor generation"],
+		"kind": "search",
+		"refs": ["Corrêa, Pommerening, Helmert & Francès 2020"],
+		"implementations": [
+			{
+				"crate": "miniplan",
+				"items": ["LiftedTask", "LiftedAction", "lift"],
+				"feature": null,
+				"summary": "Finds the applicable actions of a state by joining each schema's precondition atoms against the true atoms, without grounding; plans and operator names match the grounded planners."
 			}
 		]
 	},
@@ -3354,6 +3423,21 @@
 				"items": ["ParallelTempering"],
 				"feature": null,
 				"summary": "Replicas of a QUBO on a geometric inverse-temperature ladder, swept with Metropolis flips and swapped between ladder neighbors; resumable under a budget of flip attempts."
+			}
+		]
+	},
+	{
+		"slug": "partial-order-planning",
+		"name": "Partial-order causal-link planning",
+		"aliases": ["POP", "POCL planning", "plan-space search", "SNLP", "UCPOP"],
+		"kind": "search",
+		"refs": ["McAllester & Rosenblitt 1991", "Penberthy & Weld 1992", "Younes & Simmons 2003"],
+		"implementations": [
+			{
+				"crate": "miniplan",
+				"items": ["Pop", "PopRanking"],
+				"feature": null,
+				"summary": "Grounded best-first search over partial plans that repairs threats first, then the open condition with the fewest resolvers, ranked by h^add, h^max, goal count or zero; returns the plan with the ordering constraints it needs."
 			}
 		]
 	},
@@ -4240,6 +4324,12 @@
 				"items": ["siw"],
 				"feature": null,
 				"summary": "A simplified serialized IW that runs iterated width from the current state until the goal count drops, appends that subplan, and repeats."
+			},
+			{
+				"crate": "miniplan",
+				"items": ["LiftedWidth", "WidthAlgorithm"],
+				"feature": null,
+				"summary": "Lifted serialized IW up to width 1 or 2 over the action schemas, without grounding, with the fluent atoms as novelty features, run by width-search."
 			}
 		]
 	},
