@@ -476,7 +476,7 @@
 	},
 	{
 		"name": "miniplan",
-		"version": "0.4.1",
+		"version": "0.5.0",
 		"repo": "sunsided/miniplan",
 		"description": "Classical PDDL planner library: grounded breadth-first, A*, greedy best-first, bidirectional and partial-order search, and lifted search without grounding, with h^FF, h^add and h^max heuristics",
 		"license": "EUPL-1.2",
