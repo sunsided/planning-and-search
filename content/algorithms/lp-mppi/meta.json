@@ -1,0 +1,24 @@
+{
+	"description": "LP-MPPI is MPPI with smooth sampling noise. Plain MPPI draws independent noise for every step of a plan, so the pushes cancel out in a system with inertia and the controls chatter. LP-MPPI passes the noise through a *low-pass filter*, whose cutoff frequency and order say directly how fast the controls may change. The samples reach further with the same deviation, and the averaged plan is smoother. It costs no additional rollouts, so it is the first variant to try when controls chatter or the system reacts slowly.",
+	"papers": [
+		{
+			"authors": "Piotr Kicki",
+			"title": "LP-MPPI: Low-Pass Filtering for Efficient Model Predictive Path Integral Control",
+			"year": 2026,
+			"venue": "2026 IEEE International Conference on Robotics and Automation (ICRA)",
+			"doi": "10.1109/icra57385.2026.11695853",
+			"arxiv": "2503.11717",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_noise is listed as LP-MPPI"
+		}
+	],
+	"trace": null
+}

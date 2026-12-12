@@ -1,0 +1,24 @@
+algorithm CoVO-MPC(rollout, N, K, σ, λ)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, deviation σ, temperature λ
+  output: one control per period, in closed loop
+  U ← ⟨0, …, 0⟩                                      ▷ n values: N steps of all controls
+  repeat
+    x ← current state
+    H ← hessian of rollout(x, ·) at U                ▷ given, or estimated from rollouts
+    L ← cholesky(optimal-covariance(H + λ / σ² · I, σ))
+    for k in 1, …, K do                              ▷ independent, so also in parallel
+      V_k ← U + L · z with z drawn from N(0, I)
+      S_k ← rollout(x, V_k) + λ · Uᵀ V_k / σ²        ▷ effort is still priced by σ
+    β ← min over k of S_k
+    for k in 1, …, K do
+      w_k ← exp(−(S_k − β) / λ)
+    U ← ∑ w_k · V_k / ∑ w_k
+    execute the first control of U
+    U ← U shifted by one step, its last control repeated
+  until the task ends
+function optimal-covariance(D, σ)
+  Q, d ← eigenvectors and eigenvalues of D
+  raise every d_i to at least a millionth of the largest one
+  for i in 1, …, n do
+    s_i ← σ² · √(geometric-mean(d) / d_i)            ▷ flat direction: wide; steep: narrow
+  return Q · diag(s) · Qᵀ                            ▷ the determinant stays σ^(2n)

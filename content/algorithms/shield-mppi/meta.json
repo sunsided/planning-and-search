@@ -1,0 +1,24 @@
+{
+	"description": "Shield-MPPI adds a *control barrier function* to MPPI: a value that is positive in safe states and negative in unsafe ones, such as the distance to an obstacle. A plan may approach the border of the safe set only at a limited rate, so it slows down before it arrives. Violations of this condition add to the cost of the sampled plans. The average of acceptable samples can still violate it, so a short gradient descent then repairs the plan before its first control is executed. Use it when the plan must respect a border with few rollouts. Violations become rarer and smaller, but the method proves nothing about safety.",
+	"papers": [
+		{
+			"authors": "Ji Yin, Charles Dawson, Chuchu Fan, Panagiotis Tsiotras",
+			"title": "Shield Model Predictive Path Integral: A Computationally Efficient Robust MPC Method Using Control Barrier Functions",
+			"year": 2023,
+			"venue": "IEEE Robotics and Automation Letters",
+			"doi": "10.1109/lra.2023.3315211",
+			"arxiv": "2302.11719",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; Mppi::repair with barrier is listed as Shield-MPPI"
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,24 @@
+{
+	"description": "CoVO-MPC chooses the sampling covariance of MPPI from the curvature of the cost instead of by hand. Among all covariances with the same determinant, it takes the one with which MPPI converges fastest for a quadratic cost: wide in directions where the cost is flat and narrow where it is steep. It needs the *Hessian* of the rollout cost, from a model, a differentiable simulation or an estimate. Use it when that Hessian is known or changes little between periods; estimating it from rollouts can cost more than the better noise saves.",
+	"papers": [
+		{
+			"authors": "Zeji Yi, Chaoyi Pan, Guanqi He, Guannan Qu, Guanya Shi",
+			"title": "CoVO-MPC: Theoretical Analysis of Sampling-based MPC and Optimal Covariance Design",
+			"year": 2024,
+			"venue": "Proceedings of the 6th Annual Learning for Dynamics & Control Conference",
+			"doi": null,
+			"arxiv": "2401.07369",
+			"url": "https://proceedings.mlr.press/v242/yi24b.html",
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_covariance is listed as CoVO-MPC"
+		}
+	],
+	"trace": null
+}

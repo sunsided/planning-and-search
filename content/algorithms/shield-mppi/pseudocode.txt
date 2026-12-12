@@ -1,0 +1,22 @@
+algorithm Shield-MPPI(rollout, h, U, Σ, λ, γ, C, I, η)
+  input: rollout cost from the current state, barrier h, shifted plan U, noise covariance Σ, temperature λ, decay γ in [0, 1], violation weight C, repair steps I, step size η
+  output: the repaired plan
+  for k in 1, …, K do                                ▷ independent, so also in parallel
+    V_k ← U + noise from N(0, Σ)
+    S_k ← rollout(V_k) + C · violation(V_k) + λ · Uᵀ Σ⁻¹ V_k
+  β ← min over k of S_k
+  for k in 1, …, K do
+    w_k ← exp(−(S_k − β) / λ)
+  U ← ∑ w_k · V_k / ∑ w_k                            ▷ may violate the condition again
+  for i in 1, …, I do                                ▷ the shield: local repair
+    if violation(U) = 0 then
+      break
+    U′ ← U − η · ∇violation(U)                       ▷ gradient from finite differences
+    if violation(U′) < violation(U) then
+      U ← U′
+    else
+      η ← η / 2
+  return U
+function violation(V)
+  x₀, x₁, … ← states of the rollout of V
+  return ∑ max(γ · h(x_t−1) − h(x_t), 0)             ▷ h may fall only at a limited rate

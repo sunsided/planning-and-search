@@ -1,0 +1,21 @@
+algorithm LP-MPPI(rollout, N, K, σ, λ, f_c, q)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, deviation σ, temperature λ, cutoff f_c, filter order q
+  output: one control per period, in closed loop
+  for each band f of frequencies in (0, 1) do        ▷ 1 is a change of direction per step
+    P_f ← 1 / (1 + (tan(π f / 2) / tan(π f_c / 2))^(2q))   ▷ Butterworth filter
+  for d in 0, …, N − 1 do
+    r_d ← ∑ P_f · cos(π f d) / ∑ P_f                 ▷ correlation of two steps d apart
+  L ← cholesky(R) with R_ij = r_|i − j|
+  U ← ⟨0, …, 0⟩
+  repeat
+    x ← current state
+    for k in 1, …, K do                              ▷ independent, so also in parallel
+      V_k ← U + σ · L · z with z drawn from N(0, I)  ▷ smooth over time
+      S_k ← rollout(x, V_k) + λ · Uᵀ V_k / σ²        ▷ charges control effort
+    β ← min over k of S_k
+    for k in 1, …, K do
+      w_k ← exp(−(S_k − β) / λ)
+    U ← ∑ w_k · V_k / ∑ w_k
+    execute the first control of U
+    U ← U shifted by one step, its last control repeated
+  until the task ends

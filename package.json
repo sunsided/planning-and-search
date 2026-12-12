@@ -24,7 +24,7 @@
 		"@fontsource/ibm-plex-mono": "^5.3.0",
 		"@storybook/addon-docs": "^10.6.8",
 		"@storybook/sveltekit": "^10.6.8",
-		"@sunsided/mapf-search": "^0.6.2",
+		"@sunsided/mapf-search": "^0.6.4",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

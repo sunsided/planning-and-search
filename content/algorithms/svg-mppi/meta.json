@@ -1,0 +1,30 @@
+{
+	"description": "SVG-MPPI makes MPPI commit to one of several good plans. Plain MPPI averages all good samples, and the average of passing an obstacle on the left and on the right runs into it. At the start of each control period, SVG-MPPI sends a few *guide particles* down the cost, along a gradient that it estimates from rollouts; each particle ends up in one valley. The cheapest one becomes the plan, and the sampling noise is fitted to the width of its valley. Use it when obstacles split the good plans into separate groups. The guide needs extra rollouts in many small batches, one after the other, which suits a GPU less than plain MPPI does.",
+	"papers": [
+		{
+			"authors": "Kohei Honda, Naoki Akai, Kosuke Suzuki, Mizuho Aoki, Hirotaka Hosogaya, Hiroyuki Okuda, Tatsuya Suzuki",
+			"title": "Stein Variational Guided Model Predictive Path Integral Control: Proposal and Experiments with Fast Maneuvering Vehicles",
+			"year": 2024,
+			"venue": "2024 IEEE International Conference on Robotics and Automation (ICRA)",
+			"doi": "10.1109/icra57147.2024.10611021",
+			"arxiv": "2309.11040",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "combines",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_guide is listed as SVG-MPPI"
+		},
+		{
+			"slug": null,
+			"name": "Stein variational gradient descent",
+			"relation": "combines",
+			"source": "Stein Variational Guided Model Predictive Path Integral Control: \"the target mode is roughly estimated using a modified Stein Variational Gradient Descent (SVGD) method and embedded into the MPPI algorithm\""
+		}
+	],
+	"trace": null
+}

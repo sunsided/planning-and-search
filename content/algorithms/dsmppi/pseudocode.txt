@@ -1,0 +1,27 @@
+algorithm dsMPPI(rollout, N, K, σ, λ, M, E, γ)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, deviation σ, temperature λ, updates M per period, elites E, momentum γ
+  output: one control per period, in closed loop
+  Z ← K − E evenly spread points of N(0, I), in mirrored pairs   ▷ computed once
+  U ← ⟨0, …, 0⟩
+  ELITES ← E copies of U
+  repeat
+    x ← current state
+    s ← σ at every step
+    for i in 1, …, M do
+      π ← a random permutation of the dimensions     ▷ new plans from the same points
+      V ← {U + s · π(z) : z ∈ Z} ∪ ELITES
+      for each V_k in V do                           ▷ independent, so also in parallel
+        S_k ← rollout(x, V_k) + λ · Uᵀ V_k / σ²
+      β ← min over k of S_k
+      for each V_k in V do
+        w_k ← exp(−(S_k − β) / λ)
+      U ← ∑ w_k · V_k / ∑ w_k
+      s² ← γ · s² + (1 − γ) · weighted variance of the V_k around U
+      ELITES ← the E sequences with the cheapest rollouts
+      if ∑ w_k > 10 then                             ▷ too many samples count
+        λ ← 0.9 · λ
+      else if ∑ w_k < 5 then
+        λ ← 1.2 · λ
+    execute the first control of U
+    shift U and ELITES by one step
+  until the task ends

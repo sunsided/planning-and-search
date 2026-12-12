@@ -1,0 +1,24 @@
+{
+	"description": "CR-FM-NES minimises a function of many real variables. Like CMA-ES, it samples points from a normal distribution and adapts mean, step size and covariance to the ranks of their costs. It restricts the covariance to `σ² D (I + v vᵀ) D`, a scale per variable and one direction in which variables move together, so time and memory per sample grow only linearly with the number of variables. While the search moves, good samples far from the mean count more; when it converges, the step size adapts faster. Use it from about a hundred variables on, or when time matters more than evaluations. The restriction has a price: on badly scaled problems whose directions are neither the axes nor one common direction, CMA-ES succeeds where CR-FM-NES does not.",
+	"papers": [
+		{
+			"authors": "Masahiro Nomura, Isao Ono",
+			"title": "Fast Moving Natural Evolution Strategy for High-Dimensional Problems",
+			"year": 2022,
+			"venue": "2022 IEEE Congress on Evolutionary Computation (CEC)",
+			"doi": "10.1109/cec55065.2022.9870206",
+			"arxiv": "2201.11422",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": null,
+			"name": "FM-NES",
+			"relation": "builds-on",
+			"source": "Fast Moving Natural Evolution Strategy for High-Dimensional Problems: \"extends a recently proposed state-of-the-art NES, Fast Moving Natural Evolution Strategy (FM-NES)\""
+		}
+	],
+	"trace": null
+}

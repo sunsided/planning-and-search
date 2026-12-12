@@ -1,0 +1,24 @@
+{
+	"description": "Variance-reduced MPPI uses an approximate model of the cost to spend its rollouts where they matter. For a quadratic model, the optimal sampling distribution is a Gaussian in closed form. The samples come from that Gaussian, and their weights only correct what the model misses: the better the model, the more equal the weights and the fewer samples the update needs. A poor model costs efficiency, but the update still aims at the same plan. The model can come from derivatives, from a simplified task or from a fit to rollouts. Use it when the cost is smooth and badly scaled.",
+	"papers": [
+		{
+			"authors": "Fabian Schramm, Franki Nguimatsia Tiofack, Nicolas Perrin-Gilbert, Marc Toussaint, Justin Carpentier",
+			"title": "Variance-Reduced Model Predictive Path Integral via Quadratic Model Approximation",
+			"year": 2026,
+			"venue": null,
+			"doi": null,
+			"arxiv": "2602.03639",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; ask_with_model is listed as variance-reduced MPPI"
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,19 @@
+algorithm DIAL-MPC(rollout, N, K, σ, λ, M, β₁, β₂)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, deviation σ, temperature λ, stages M, decay over the stages β₁ and over the horizon β₂
+  output: one control per period, in closed loop
+  U ← ⟨0, …, 0⟩
+  repeat
+    x ← current state
+    for s in 0, …, M − 1 do                          ▷ from wide to narrow noise
+      for h in 1, …, N do                            ▷ near steps get less noise than far ones
+        σ_h ← σ · exp(−½ · (s / (β₁ M) + (N − h) / (β₂ N)))
+      for k in 1, …, K do                            ▷ independent, so also in parallel
+        V_k ← U + noise, step h drawn from N(0, σ_h²)
+        S_k ← rollout(x, V_k) + λ · Uᵀ V_k / σ²      ▷ charges control effort
+      S_min ← min over k of S_k
+      for k in 1, …, K do
+        w_k ← exp(−(S_k − S_min) / λ)
+      U ← ∑ w_k · V_k / ∑ w_k                        ▷ where the next stage starts
+    execute the first control of U
+    U ← U shifted by one step, its last control repeated
+  until the task ends

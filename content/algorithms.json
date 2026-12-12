@@ -15,6 +15,102 @@
 		]
 	},
 	{
+		"slug": "colored-noise-mppi",
+		"name": "MPPI with Colored Noise",
+		"aliases": ["Low-frequency sampling in MPPI", "Coloured-noise MPPI"],
+		"kind": "optimization",
+		"refs": ["Vlahov et al. 2024"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Noise", "Mppi::set_noise"],
+				"feature": null,
+				"summary": "Noise::Colored: noise with any power-law exponent, without a correlation between the first and the last step of the plan."
+			}
+		]
+	},
+	{
+		"slug": "covo-mpc",
+		"name": "CoVO-MPC",
+		"aliases": ["Covariance-optimal MPC"],
+		"kind": "optimization",
+		"refs": ["Yi et al. 2024"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["optimal_covariance", "Mppi::set_covariance", "ModelUse"],
+				"feature": null,
+				"summary": "The optimal covariance for a given Hessian, or for one that ModelUse::Covariance estimates from mirrored pairs of rollouts before each update."
+			}
+		]
+	},
+	{
+		"slug": "cr-fm-nes",
+		"name": "CR-FM-NES",
+		"aliases": ["Cost-reduced fast moving natural evolution strategy"],
+		"kind": "optimization",
+		"refs": ["Nomura and Ono 2022"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["CrFmNes"],
+				"feature": null,
+				"summary": "Algorithm 1 of Nomura and Ono with mirrored samples, box bounds, an ask/tell interface and a stop when the step size diverges."
+			}
+		]
+	},
+	{
+		"slug": "dial-mpc",
+		"name": "DIAL-MPC",
+		"aliases": ["Diffusion-inspired annealing for legged MPC"],
+		"kind": "optimization",
+		"refs": ["Xue et al. 2025"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Annealing", "Mppi::set_annealing"],
+				"feature": null,
+				"summary": "Any number of stages per control period, with separate decays over the stages and over the horizon; it combines with the other MPPI options."
+			}
+		]
+	},
+	{
+		"slug": "dr2-mppi",
+		"name": "DR²-MPPI",
+		"aliases": ["DR2-MPPI", "Distributionally robust risk-aware MPPI"],
+		"kind": "optimization",
+		"refs": ["Beklaryan et al. 2026"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["RiskAverse", "Ambiguity", "Penalty"],
+				"feature": null,
+				"summary": "The risk wrapper with one loss per step, Penalty::Hinge and the margin of Ambiguity; the caller computes the clearances."
+			}
+		]
+	},
+	{
+		"slug": "dsmppi",
+		"name": "dsMPPI",
+		"aliases": ["Deterministic sampling MPPI"],
+		"kind": "optimization",
+		"refs": ["Walker et al. 2026"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": [
+					"Points",
+					"Mppi::set_points",
+					"Mppi::set_elites",
+					"Mppi::set_weight_range",
+					"Mppi::set_variance_momentum"
+				],
+				"feature": null,
+				"summary": "Four options that make up dsMPPI and also work alone: fixed points from a mirrored Latin hypercube, elites, an adaptive temperature and adaptive variances."
+			}
+		]
+	},
+	{
 		"slug": "es",
 		"name": "(μ/ρ,λ)-ES",
 		"aliases": ["(μ/ρ+λ)-ES", "Evolution Strategy", "ES"],
@@ -79,7 +175,7 @@
 				"crate": "miniplan",
 				"items": ["LiftedSearch", "LiftedAlgorithm"],
 				"feature": null,
-				"summary": "Lifted A* over the action schemas, without grounding, run by heuristic-search; optimal with `hmax`, `zero` or `blind`."
+				"summary": "Lifted A* over the action schemas, without grounding, run by heuristic-search; optimal with hmax, zero or blind."
 			}
 		]
 	},
@@ -406,7 +502,7 @@
 				"crate": "miniplan",
 				"items": ["Bae"],
 				"feature": null,
-				"summary": "Heuristic-guided Bidirectional A* with Error over the grounded task; `b` only orders expansions, and the search stops on the frontier bound, since its backward `h_opposite` is a goal-side relaxed cost rather than the forward heuristic."
+				"summary": "Heuristic-guided Bidirectional A* with Error over the grounded task; b only orders expansions, and the search stops on the frontier bound, since its backward h_opposite is a goal-side relaxed cost rather than the forward heuristic."
 			}
 		]
 	},
@@ -421,7 +517,7 @@
 				"crate": "game-tree-search",
 				"items": ["search_batched", "BatchEvaluator"],
 				"feature": null,
-				"summary": "New leaves wait under virtual loss until an evaluator values them together, as a neural network on a GPU wants to; the batch's values are backed up and its priors set; `ModelMcts` batches the calls of a learned model the same way."
+				"summary": "New leaves wait under virtual loss until an evaluator values them together, as a neural network on a GPU wants to; the batch's values are backed up and its priors set; ModelMcts batches the calls of a learned model the same way."
 			}
 		]
 	},
@@ -1911,7 +2007,7 @@
 				"crate": "game-tree-search",
 				"items": ["search_gumbel", "Gumbel"],
 				"feature": null,
-				"summary": "Sequential halving with Gumbel noise at the root and deterministic selection towards the improved policy below it, ported from mctx; returns the improved policy as the training target; runs over the rules of a game (`Mcts`) or a learned model (`ModelMcts`)."
+				"summary": "Sequential halving with Gumbel noise at the root and deterministic selection towards the improved policy below it, ported from mctx; returns the improved policy as the training target; runs over the rules of a game (Mcts) or a learned model (ModelMcts)."
 			}
 		]
 	},
@@ -2729,6 +2825,21 @@
 				"items": ["LoewnerBound", "Riemannian"],
 				"feature": null,
 				"summary": "Samples the informed set under a configuration-dependent metric directly, through a constant lower bound of the metric tensor in the Loewner order."
+			}
+		]
+	},
+	{
+		"slug": "lp-mppi",
+		"name": "LP-MPPI",
+		"aliases": ["Low-pass model predictive path integral control"],
+		"kind": "optimization",
+		"refs": ["Kicki 2026"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Noise", "Mppi::set_noise"],
+				"feature": null,
+				"summary": "Noise::LowPass: Butterworth-filtered noise of any order, stationary over the plan and scaled to the configured deviation."
 			}
 		]
 	},
@@ -3563,7 +3674,7 @@
 				"crate": "mapf-search",
 				"items": ["pbs", "pbs_lazy"],
 				"feature": null,
-				"summary": "Priority-based search, a depth-first search over partial priority orders between agents; fast, neither optimal nor complete. `pbs_lazy` replans a child only when the search explores it."
+				"summary": "Priority-based search, a depth-first search over partial priority orders between agents; fast, neither optimal nor complete. pbs_lazy replans a child only when the search explores it."
 			}
 		]
 	},
@@ -3821,6 +3932,21 @@
 				"items": ["Game::noisy_moves"],
 				"feature": null,
 				"summary": "Past the horizon, every search goes on through the moves a game marks as noisy, and the side to move may stand pat on the evaluation."
+			}
+		]
+	},
+	{
+		"slug": "ra-mppi",
+		"name": "RA-MPPI",
+		"aliases": ["Risk-aware MPPI", "MPPI with conditional value at risk"],
+		"kind": "optimization",
+		"refs": ["Yin, Zhang and Tsiotras 2023"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["RiskAverse", "cvar", "Penalty"],
+				"feature": null,
+				"summary": "A wrapper that adds a risk penalty to any rollout cost, with one loss per rollout and Penalty::Jump; it works with every optimizer of the crate."
 			}
 		]
 	},
@@ -4362,6 +4488,21 @@
 		]
 	},
 	{
+		"slug": "shield-mppi",
+		"name": "Shield-MPPI",
+		"aliases": ["Shield model predictive path integral control"],
+		"kind": "optimization",
+		"refs": ["Yin et al. 2023"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["violation", "Repair", "Mppi::repair"],
+				"feature": null,
+				"summary": "The barrier violation as a cost term, and a local repair of the plan by gradient descent with finite differences and a step size that halves when it does not help."
+			}
+		]
+	},
+	{
 		"slug": "simulated-annealing",
 		"name": "Simulated annealing",
 		"aliases": ["SA"],
@@ -4606,6 +4747,21 @@
 				"items": ["disjoint_pair"],
 				"feature": null,
 				"summary": "The pair of disjoint paths with the smallest total cost, by two Dijkstra runs over reduced costs."
+			}
+		]
+	},
+	{
+		"slug": "svg-mppi",
+		"name": "SVG-MPPI",
+		"aliases": ["Stein variational guided MPPI"],
+		"kind": "optimization",
+		"refs": ["Honda et al. 2024"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Guide", "Mppi::set_guide"],
+				"feature": null,
+				"summary": "One or more guide particles with gradients estimated from rollouts, preconditioned with the noise covariance, and a deviation fitted per step and control."
 			}
 		]
 	},
@@ -4867,6 +5023,21 @@
 		]
 	},
 	{
+		"slug": "variance-reduced-mppi",
+		"name": "Variance-Reduced MPPI",
+		"aliases": ["VR-MPPI", "MPPI with a quadratic model"],
+		"kind": "optimization",
+		"refs": ["Schramm et al. 2026"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Mppi::ask_with_model", "Model", "Curvature"],
+				"feature": null,
+				"summary": "Samples from the closed-form solution of a quadratic model, given by the caller or fitted to mirrored pairs of rollouts, with exact importance weights."
+			}
+		]
+	},
+	{
 		"slug": "vpi-rtdp",
 		"name": "VPI-RTDP",
 		"aliases": ["Value of Perfect Information RTDP"],
@@ -4986,7 +5157,7 @@
 				"crate": "polyzonotope",
 				"items": ["zonotope_containment", "contains_point"],
 				"feature": null,
-				"summary": "Three-valued test of a point, a zonotope or a sparse polynomial zonotope against a zonotope: inside by a Sadraddini–Tedrake certificate, not inside by a separating direction, both checked with outward rounding under the `sound` feature."
+				"summary": "Three-valued test of a point, a zonotope or a sparse polynomial zonotope against a zonotope: inside by a Sadraddini–Tedrake certificate, not inside by a separating direction, both checked with outward rounding under the sound feature."
 			}
 		]
 	},

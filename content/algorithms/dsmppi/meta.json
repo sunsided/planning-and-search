@@ -1,0 +1,30 @@
+{
+	"description": "dsMPPI replaces the random noise of MPPI by a fixed set of evenly spread points, so that even a small batch of samples covers every step and control. The points are computed once; before each update their dimensions are swapped at random to avoid repeating the same plans. From the cross-entropy method it takes several updates per control period, variances that adapt to the good samples, and *elites*, the best sequences, which are sampled again. The temperature adapts as well, so that a chosen number of samples counts. Use it when only a few dozen rollouts fit into a control period and the controls must be smooth.",
+	"papers": [
+		{
+			"authors": "Markus Walker, Marcel Reith-Braun, Tai Hoang, Gerhard Neumann, Uwe D. Hanebeck",
+			"title": "Smooth Sampling-Based Model Predictive Control Using Deterministic Samples",
+			"year": 2026,
+			"venue": null,
+			"doi": null,
+			"arxiv": "2601.03893",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "combines",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_points is listed as dsMPPI"
+		},
+		{
+			"slug": null,
+			"name": "Cross-entropy method",
+			"relation": "combines",
+			"source": "Smooth Sampling-Based Model Predictive Control Using Deterministic Samples: \"we extend the model predictive path integral (MPPI) framework with deterministic sampling and improvements from cross-entropy method (CEM)–MPC\""
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,25 @@
+algorithm SVG-MPPI(rollout, U, Σ, λ, P, I, J, ε)
+  input: rollout cost from the current state, shifted plan U, noise covariance Σ, temperature λ, particles P, iterations I, samples J per gradient, step size ε
+  output: the plan for this control period
+  for p in 1, …, P do
+    G_p ← U, plus noise from N(0, Σ) if p > 1
+    path_p ← ⟨(G_p, rollout(G_p))⟩
+    for i in 1, …, I do                              ▷ down into one valley of the cost
+      for j in 1, …, J do
+        V_j ← G_p + noise from N(0, Σ)
+        c_j ← rollout(V_j) + λ · G_pᵀ Σ⁻¹ V_j
+      G_p ← G_p + ε · (softmin-average(V, c, λ) − G_p)
+      append (G_p, rollout(G_p)) to path_p
+  U ← the cheapest G_p                               ▷ one mode, not an average of several
+  for each step and control a of the plan do
+    fit a Gaussian to exp(−cost / λ) over a along the path of U
+    σ_a ← its deviation, kept within the allowed range
+  for k in 1, …, K do                                ▷ MPPI around the chosen mode
+    V_k ← U + noise with the deviations σ_a
+    S_k ← rollout(V_k) + λ · Uᵀ Σ⁻¹ V_k
+  return softmin-average(V, S, λ)
+function softmin-average(V, S, λ)
+  β ← min over k of S_k
+  for each k do
+    w_k ← exp(−(S_k − β) / λ)
+  return ∑ w_k · V_k / ∑ w_k

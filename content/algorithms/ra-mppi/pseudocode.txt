@@ -1,0 +1,20 @@
+algorithm RA-MPPI(rollout, loss, U, Σ, λ, M, α, c_max, A)
+  input: rollout cost and loss under a disturbance from the current state, shifted plan U, noise covariance Σ, temperature λ, scenarios M, level α, risk limit c_max, penalty weight A
+  output: the improved plan
+  W ← M random disturbance sequences                 ▷ the same ones for every sample
+  for k in 1, …, K do                                ▷ independent, so also in parallel
+    V_k ← U + noise from N(0, Σ)
+    S_k ← rollout(V_k) + λ · Uᵀ Σ⁻¹ V_k
+    for m in 1, …, M do
+      ℓ_m ← loss(V_k, W_m)                           ▷ replay under disturbance m
+    r ← cvar(ℓ, α)
+    if r > c_max then
+      S_k ← S_k + A · r
+  β ← min over k of S_k
+  for k in 1, …, K do
+    w_k ← exp(−(S_k − β) / λ)
+  return ∑ w_k · V_k / ∑ w_k
+function cvar(ℓ, α)
+  sort ℓ from the largest to the smallest loss
+  t ← (1 − α) · M                                    ▷ α = 0.9 looks at the worst tenth
+  return (the sum of the first t losses) / t         ▷ a loss on the border counts in part

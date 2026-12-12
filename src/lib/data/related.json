@@ -1,7 +1,7 @@
 [
 	{
 		"name": "minikalman",
-		"version": "0.9.1",
+		"version": "0.9.2",
 		"repo": "sunsided/minikalman-rs",
 		"description": "Allocation-free Kalman filters (EKF, UKF, UD, square-root, smoothers) for desktop and microcontroller, in floating and fixed point"
 	},

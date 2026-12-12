@@ -1,0 +1,24 @@
+{
+	"description": "DIAL-MPC runs several MPPI updates in each control period and shrinks the sampling noise from one to the next, like the denoising steps of a diffusion model. The wide early stages find the right valley of the cost, and the narrow late ones settle in it. The noise also shrinks towards the near end of the plan, because earlier periods have refined those steps already. Use it when a single noise level is either too wide to settle or too narrow to escape a bad plan. The stages run one after the other, so each period takes as many batches of rollouts as there are stages.",
+	"papers": [
+		{
+			"authors": "Haoru Xue, Chaoyi Pan, Zeji Yi, Guannan Qu, Guanya Shi",
+			"title": "Full-Order Sampling-Based MPC for Torque-Level Locomotion Control via Diffusion-Style Annealing",
+			"year": 2025,
+			"venue": "2025 IEEE International Conference on Robotics and Automation (ICRA)",
+			"doi": "10.1109/icra55743.2025.11127320",
+			"arxiv": "2409.15610",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_annealing is listed as DIAL-MPC"
+		}
+	],
+	"trace": null
+}

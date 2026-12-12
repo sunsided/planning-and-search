@@ -1,0 +1,24 @@
+{
+	"description": "RA-MPPI makes MPPI avoid plans that are good on average but bad in rare cases. It replays every sampled control sequence under random disturbances and measures the *conditional value at risk* (CVaR), the mean loss of the worst share of these replays. A sequence whose risk is above a limit gets a penalty on its cost, so it hardly counts in the average. The dynamics, the cost and the disturbances can have any form. Use it when rare disturbances are expensive, such as a slippery spot near an obstacle. The replays multiply the number of simulations, and the risk is an estimate, not a guarantee.",
+	"papers": [
+		{
+			"authors": "Ji Yin, Zhiyuan Zhang, Panagiotis Tsiotras",
+			"title": "Risk-Aware Model Predictive Path Integral Control Using Conditional Value-at-Risk",
+			"year": 2023,
+			"venue": "2023 IEEE International Conference on Robotics and Automation (ICRA)",
+			"doi": "10.1109/icra48891.2023.10161100",
+			"arxiv": "2209.12842",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; a RiskAverse objective is listed as RA-MPPI"
+		}
+	],
+	"trace": null
+}

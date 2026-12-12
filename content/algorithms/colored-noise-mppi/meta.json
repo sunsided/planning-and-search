@@ -1,0 +1,24 @@
+{
+	"description": "This variant of MPPI samples control sequences with *colored noise*: the power of the noise falls with the frequency `f` as `1 / f^β`. The exponent `β` sets the character of the samples: `0` is the independent noise of plain MPPI, `1` is pink noise, and `2` is red noise that drifts slowly. Slow changes dominate the samples, so they are smoother and explore further from the current plan. It needs no additional rollouts. Compared with the low-pass filter of LP-MPPI, it keeps a share of fast changes, so the controls can still react quickly.",
+	"papers": [
+		{
+			"authors": "Bogdan Vlahov, Jason Gibson, David D. Fan, Patrick Spieler, Ali-akbar Agha-mohammadi, Evangelos A. Theodorou",
+			"title": "Low Frequency Sampling in Model Predictive Path Integral Control",
+			"year": 2024,
+			"venue": "IEEE Robotics and Automation Letters",
+			"doi": "10.1109/LRA.2024.3382530",
+			"arxiv": "2404.03094",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; set_noise is listed as coloured noise"
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,21 @@
+algorithm Colored-Noise-MPPI(rollout, N, K, σ, λ, β)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, deviation σ, temperature λ, exponent β
+  output: one control per period, in closed loop
+  for n in 0, …, N do                                ▷ harmonic n has the frequency n / N
+    P_n ← max(n, 1)^(−β), twice that for 0 < n < N   ▷ the power falls with the frequency
+  for d in 0, …, N − 1 do
+    r_d ← ∑ P_n · cos(π n d / N) / ∑ P_n             ▷ correlation of two steps d apart
+  L ← cholesky(R) with R_ij = r_|i − j|
+  U ← ⟨0, …, 0⟩
+  repeat
+    x ← current state
+    for k in 1, …, K do                              ▷ independent, so also in parallel
+      V_k ← U + σ · L · z with z drawn from N(0, I)
+      S_k ← rollout(x, V_k) + λ · Uᵀ V_k / σ²        ▷ charges control effort
+    S_min ← min over k of S_k
+    for k in 1, …, K do
+      w_k ← exp(−(S_k − S_min) / λ)
+    U ← ∑ w_k · V_k / ∑ w_k
+    execute the first control of U
+    U ← U shifted by one step, its last control repeated
+  until the task ends

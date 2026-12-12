@@ -1,0 +1,24 @@
+{
+	"description": "DR²-MPPI plans with MPPI among obstacles whose predicted motion may be wrong. Like RA-MPPI, it measures the *conditional value at risk* (CVaR), the mean of the worst losses over sampled scenarios, but for every step of the plan. It does not trust the scenarios: the true distribution may be anywhere within a given *Wasserstein distance* of them. The worst case has a simple upper bound, the sampled risk plus a fixed margin, so it needs no additional optimization and acts like a larger clearance to the obstacles. Use it when predictions of other agents are rough and you can say how rough.",
+	"papers": [
+		{
+			"authors": "Anna Beklaryan, Lusine Barseghyan, Haykanush Darbinyan, Astghik Hakobyan",
+			"title": "DR2-MPPI: Distributionally Robust Risk-Aware Model Predictive Path Integral Control",
+			"year": 2026,
+			"venue": null,
+			"doi": null,
+			"arxiv": "2611.37322",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "mppi",
+			"name": null,
+			"relation": "builds-on",
+			"source": "evolutionary-planning, src/mppi.rs: \"The options of Mppi turn it into most of the published variants\"; a RiskAverse objective is listed as DR²-MPPI"
+		}
+	],
+	"trace": null
+}

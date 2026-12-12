@@ -1,0 +1,22 @@
+algorithm Variance-Reduced-MPPI(rollout, U, Σ, λ, g, H)
+  input: rollout cost from the current state, plan U, noise covariance Σ, temperature λ, gradient g and Hessian H of a cost model at U
+  output: the improved plan
+  L ← cholesky(Σ)
+  e ← λ · Σ⁻¹ · U                                    ▷ gradient of the control effort
+  Q, h ← eigenvectors and eigenvalues of Lᵀ H L
+  h ← max(h, 0)                                      ▷ negative curvature counts as flat
+  b ← Qᵀ Lᵀ (g + e)
+  for each direction i do                            ▷ the optimum for the model is a Gaussian
+    μ_i ← −b_i / (λ + h_i)
+    s_i ← 1 / √(1 + h_i / λ)
+  shorten μ if it leaves the region where the model can be trusted
+  for k in 1, …, K do                                ▷ independent, so also in parallel
+    z ← N(0, I)
+    a ← μ + s · z                                    ▷ per direction
+    δ ← L · Q · a
+    V_k ← U + δ
+    S_k ← rollout(V_k) + eᵀ δ + ½ · λ · (‖a‖² − ‖z‖²)   ▷ exact importance weight
+  β ← min over k of S_k
+  for k in 1, …, K do
+    w_k ← exp(−(S_k − β) / λ)                        ▷ all equal if the model is exact
+  return ∑ w_k · V_k / ∑ w_k

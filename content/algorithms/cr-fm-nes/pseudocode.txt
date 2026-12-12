@@ -1,0 +1,28 @@
+algorithm CR-FM-NES(m, σ, f)
+  input: initial mean m, initial step size σ, cost function f of d variables
+  output: the cheapest point evaluated
+  D, v ← ones, a random direction            ▷ covariance σ² D (I + v vᵀ) D
+  p_σ, p_c ← 0, 0
+  repeat
+    for k in 1, …, λ / 2 do                  ▷ ask: mirrored pairs
+      z_k ← N(0, I)
+      z_k+λ/2 ← −z_k
+    for k in 1, …, λ do
+      y_k ← (I + v vᵀ)^½ · z_k               ▷ linear time: z plus a multiple of v
+      x_k ← m + σ · D · y_k
+    rank the samples by f(x_k)               ▷ tell
+    p_σ ← (1 − c_σ) · p_σ + √(c_σ (2 − c_σ) μ_eff) · ∑ ŵ_i · z_i:λ
+    if ‖p_σ‖ ≥ E‖N(0, I)‖ then               ▷ still moving
+      w ← ŵ with more weight on good samples far from the mean
+    else                                     ▷ stagnating or converging
+      w ← ŵ                                  ▷ weights by rank, with sum zero
+    s ← D · ∑ w_i · y_i:λ
+    p_c ← (1 − c_c) · p_c + √(c_c (2 − c_c) μ_eff) · s
+    m ← m + σ · s
+    Δv, ΔD ← natural-gradient(v, the y_i:λ with weights η_B · w_i, D⁻¹ p_c with weight c₁)
+    v ← v + Δv
+    D ← D · (1 + ΔD)
+    scale D so that det(D (I + v vᵀ) D) = 1
+    σ ← σ · exp(η_σ / (2 d) · ∑ w_i · ‖z_i:λ‖²)   ▷ η_σ depends on ‖p_σ‖
+  until converged, diverged or budget exhausted
+  return the cheapest point evaluated

@@ -1,0 +1,19 @@
+algorithm DR²-MPPI(rollout, clearance, U, Σ, λ, M, α, ε, p, A)
+  input: rollout cost and clearance per step from the current state, shifted plan U, noise covariance Σ, temperature λ, scenarios M, level α, Wasserstein radius ε of order p, penalty weight A
+  output: the improved plan
+  Ξ ← M sampled motions of the obstacles
+  margin ← ε · L / (1 − α)^(1/p)                     ▷ L: how fast the loss can change; 1 for a distance
+  for k in 1, …, K do                                ▷ independent, so also in parallel
+    V_k ← U + noise from N(0, Σ)
+    S_k ← rollout(V_k) + λ · Uᵀ Σ⁻¹ V_k
+    for each step t of V_k do
+      for m in 1, …, M do
+        ℓ_m ← −clearance(V_k, Ξ_m, t)                ▷ to the nearest obstacle; positive in a collision
+      r ← cvar(ℓ, α) + margin                        ▷ bounds the risk under every allowed distribution
+      S_k ← S_k + A · max(r, 0)
+  β ← min over k of S_k
+  for k in 1, …, K do
+    w_k ← exp(−(S_k − β) / λ)
+  return ∑ w_k · V_k / ∑ w_k
+function cvar(ℓ, α)
+  return the mean of the worst fraction 1 − α of the losses ℓ
