@@ -70,4 +70,14 @@
 		font-weight: var(--weight-strong);
 		text-decoration: none;
 	}
+	/* The name on its own row; the links and tools share the next one while they fit. */
+	@media (width < 40rem) {
+		.header {
+			flex-wrap: wrap;
+			row-gap: var(--space-3);
+		}
+		.brand {
+			flex-basis: 100%;
+		}
+	}
 </style>
