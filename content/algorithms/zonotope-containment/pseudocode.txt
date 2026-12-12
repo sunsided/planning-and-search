@@ -1,0 +1,38 @@
+algorithm Zonotope-Containment(Z₁, Z₂, max-nodes)
+  input: inner zonotope Z₁ = ⟨c₁, G₁⟩, outer zonotope Z₂ = ⟨c₂, G₂⟩, node budget max-nodes
+  output: Inside or NotInside, both proven, or Unknown
+  V ← [G₁, c₁ − c₂]
+  DIRS ← the coordinate axes
+  for each Γ in ⟨matching generators, a basis of G₂, the pseudo-inverse of G₂⟩ do
+    if certifies(Γ, V, G₂) then
+      return Inside
+  if separates(some ±y in DIRS) then
+    return NotInside
+  for each Γ in ⟨one linear program per column of V, the joint program min t⟩ do
+    if certifies(Γ, V, G₂) then              ▷ t bounds the row sums of |Γ|
+      return Inside
+  DIRS ← infeasible columns' directions ∪ duals of the joint program ∪ facet normals of Z₂
+  if separates(some ±y in DIRS) then
+    return NotInside
+  if max-nodes = 0 then
+    return Unknown
+  return vertex-search(Z₁, Z₂, max-nodes)
+function certifies(Γ, V, G₂)
+  return V = G₂ · Γ and every row of |Γ| sums to at most 1   ▷ in interval arithmetic
+function separates(y)
+  return yᵀ c₁ + ‖yᵀ G₁‖₁ > yᵀ c₂ + ‖yᵀ G₂‖₁
+function vertex-search(Z₁, Z₂, max-nodes)
+  sort the generators g₁, …, g_m of Z₁ by decreasing norm in Z₂
+  STACK ← ⟨(0, c₁)⟩
+  while STACK ≠ ∅ do
+    (k, p) ← pop(STACK)                      ▷ signs of the first k generators are chosen
+    if more than max-nodes nodes were popped then
+      return Unknown
+    if norm(p − c₂) + ∑ for i > k of norm(g_i) ≤ 1 then
+      continue                               ▷ every vertex below p is inside
+    if p is proven outside Z₂ then
+      return NotInside
+    if k = m then
+      return Unknown                         ▷ a vertex on the boundary
+    push (k + 1, p + g_(k+1)) and (k + 1, p − g_(k+1)) onto STACK
+  return Inside

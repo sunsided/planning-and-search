@@ -4,7 +4,7 @@ algorithm PIBT(agents)
   for each agent i do
     here[i] ← start_i
   while some agent i has here[i] ≠ goal_i do
-    update-priorities(here)                  ▷ +1 away from the goal, reset at the goal
+    update-priorities(here)                  ▷ +1 away from the goal, reset at it; ties: longest start distance
     for each agent i do
       next[i] ← nil
     for each agent i by decreasing priority do
@@ -15,7 +15,11 @@ algorithm PIBT(agents)
       append(path[i], here[i])
   return path
 function plan(i, pusher)
-  for each v in candidates(i) do             ▷ here[i] and its neighbours, nearest to goal_i first
+  C ← candidates(i)                          ▷ here[i] and its neighbours, nearest to goal_i first, then least hindrance
+  q ← swap-partner(i, C)                     ▷ an agent that i must and can pass in a corridor, or nil
+  if q ≠ nil then
+    reverse(C)                               ▷ back off
+  for each v in C do
     if reserved(v) or (pusher ≠ nil and v = here[pusher]) then
       continue
     reserve(i, v)                            ▷ next[i] ← v
@@ -23,6 +27,8 @@ function plan(i, pusher)
     if j ≠ nil and j ≠ i and next[j] = nil then
       if not plan(j, i) then                 ▷ j inherits the priority of i
         continue                             ▷ backtrack: try the next vertex
+    if q ≠ nil and v is the first of C and next[q] = nil and not reserved(here[i]) then
+      reserve(q, here[i])                    ▷ pull q into the vertex i leaves
     return true
   reserve(i, here[i])                        ▷ stuck: stay
   return false

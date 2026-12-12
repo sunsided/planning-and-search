@@ -1,0 +1,24 @@
+{
+	"description": "Stochastic MuZero search extends MuZero search to games and systems with chance, such as dice, shuffled cards or uncertain effects. It splits each step in two: the side's action leads to an *afterstate*, and a chance *outcome* leads from there to the next state. The learned model predicts for an afterstate how likely each outcome is, and for a state the usual move priors and value; the reward and discount belong to the chance step. At a state, the search chooses by MuZero's PUCT rule. At an afterstate it does not sample but takes the outcome with the highest `probability / (visits + 1)`, so the visits follow the probabilities closely even with few simulations. Use it when the outcome of an action is random and you have a model with a fixed number of outcomes; for a game with known rules and few outcomes, expectimax needs no model.",
+	"papers": [
+		{
+			"authors": "Ioannis Antonoglou, Julian Schrittwieser, Sherjil Ozair, Thomas Hubert, David Silver",
+			"title": "Planning in Stochastic Environments with a Learned Model",
+			"year": 2022,
+			"venue": "International Conference on Learning Representations (ICLR 2022)",
+			"doi": null,
+			"arxiv": null,
+			"url": "https://openreview.net/forum?id=X6D9bAHhBQ1",
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "muzero-search",
+			"name": null,
+			"relation": "generalizes",
+			"source": "game-tree-search, src/mcts/model/afterstate.rs: \"each step splits into the side's action, which leads to an afterstate, and a chance outcome, which leads to the next state\""
+		}
+	],
+	"trace": null
+}

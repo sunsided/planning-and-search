@@ -1,0 +1,34 @@
+{
+	"description": "Model predictive path integral control (MPPI) steers a system in closed loop from nothing but a simulation of its dynamics and a cost; it needs no gradients. In each control period it samples many control sequences with Gaussian noise around the current plan, simulates each one, and replaces the plan by the average of all samples, weighted by `exp(−cost / λ)`. It executes the first control and shifts the rest by one step, which is the start for the next period. The *temperature* `λ` decides how many samples count: a small one follows the cheapest rollouts, a large one averages over many, and it also sets the price of control effort. The rollouts are independent, so they can run in parallel on threads or a GPU. Use it for vehicles, drones or arms whose dynamics or costs are not smooth, when a few hundred rollouts fit into one control period; the plan is a local improvement of the last one, without an optimality guarantee.",
+	"papers": [
+		{
+			"authors": "Grady Williams, Andrew Aldrich, Evangelos A. Theodorou",
+			"title": "Model Predictive Path Integral Control: From Theory to Parallel Computation",
+			"year": 2017,
+			"venue": "Journal of Guidance, Control, and Dynamics",
+			"doi": "10.2514/1.G001921",
+			"arxiv": null,
+			"url": null,
+			"role": "introduces"
+		},
+		{
+			"authors": "Grady Williams, Paul Drews, Brian Goldfain, James M. Rehg, Evangelos A. Theodorou",
+			"title": "Information-Theoretic Model Predictive Control: Theory and Applications to Autonomous Driving",
+			"year": 2018,
+			"venue": "IEEE Transactions on Robotics",
+			"doi": "10.1109/TRO.2018.2865891",
+			"arxiv": null,
+			"url": null,
+			"role": "extends"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "es",
+			"name": null,
+			"relation": "specializes",
+			"source": "evolutionary-planning, src/mppi.rs: \"In evolutionary terms this is one generation of an evolution strategy with a fixed mutation covariance and weighted recombination of the *whole* population.\""
+		}
+	],
+	"trace": null
+}

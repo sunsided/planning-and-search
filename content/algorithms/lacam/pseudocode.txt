@@ -1,0 +1,29 @@
+algorithm LaCAM(agents)
+  input: agents with starts and goals
+  output: a conflict-free plan, or unsolvable
+  n₀ ← node(starts, parent: nil)
+  STACK ← ⟨n₀⟩
+  while STACK ≠ ∅ do
+    n ← top(STACK)
+    if config(n) = goals then
+      return path-to(n)
+    if QUEUE(n) = ∅ then
+      pop(STACK)                             ▷ every constraint of n was tried
+      continue
+    c ← pop-oldest(QUEUE(n))                 ▷ fixed moves of the first agents in order(n)
+    if c fixes fewer than all agents then
+      i ← the next agent in order(n)
+      for each v in {here(i)} ∪ neighbours(here(i)) do
+        append(QUEUE(n), c ∪ {i goes to v})
+    Q ← pibt-step(config(n), order(n), c)    ▷ PIBT moves the agents that c leaves free
+    if Q = nil then
+      continue                               ▷ the fixed moves collide
+    if Q was seen before then
+      push(STACK, node-of(Q))
+    else
+      push(STACK, node(Q, parent: n))
+  return unsolvable
+function node(Q, parent)
+  order ← agents by decreasing PIBT priority at Q   ▷ counted on from the parent's
+  QUEUE ← ⟨∅⟩                               ▷ the first constraint fixes nothing
+  return a new node with config Q, parent, order and QUEUE

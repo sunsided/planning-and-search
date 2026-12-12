@@ -421,7 +421,7 @@
 				"crate": "game-tree-search",
 				"items": ["search_batched", "BatchEvaluator"],
 				"feature": null,
-				"summary": "New leaves wait under virtual loss until an evaluator values them together, as a neural network on a GPU wants to; the batch's values are backed up and its priors set."
+				"summary": "New leaves wait under virtual loss until an evaluator values them together, as a neural network on a GPU wants to; the batch's values are backed up and its priors set; `ModelMcts` batches the calls of a learned model the same way."
 			}
 		]
 	},
@@ -1911,7 +1911,7 @@
 				"crate": "game-tree-search",
 				"items": ["search_gumbel", "Gumbel"],
 				"feature": null,
-				"summary": "Sequential halving with Gumbel noise at the root and deterministic selection towards the improved policy below it, ported from mctx; returns the improved policy as the training target."
+				"summary": "Sequential halving with Gumbel noise at the root and deterministic selection towards the improved policy below it, ported from mctx; returns the improved policy as the training target; runs over the rules of a game (`Mcts`) or a learned model (`ModelMcts`)."
 			}
 		]
 	},
@@ -2487,6 +2487,36 @@
 		]
 	},
 	{
+		"slug": "lacam",
+		"name": "LaCAM",
+		"aliases": ["Lazy Constraints Addition Search"],
+		"kind": "search",
+		"refs": ["Okumura 2023"],
+		"implementations": [
+			{
+				"crate": "mapf-search",
+				"items": ["lacam"],
+				"feature": null,
+				"summary": "Depth-first search over joint configurations with PIBT as its successor generator and lazily added move constraints; complete, so it also proves that an instance has no solution, but not optimal."
+			}
+		]
+	},
+	{
+		"slug": "lacam-star",
+		"name": "LaCAM*",
+		"aliases": ["Eventually optimal LaCAM"],
+		"kind": "search",
+		"refs": ["Okumura 2023", "Okumura 2024"],
+		"implementations": [
+			{
+				"crate": "mapf-search",
+				"items": ["lacam_star", "lacam_star_with", "LacamStarConfig"],
+				"feature": null,
+				"summary": "LaCAM that goes on after its first plan, rewires known configurations to cheaper parents and restarts at random from a seed; anytime, and optimal for the sum of loss when it ends before its budget."
+			}
+		]
+	},
+	{
 		"slug": "landmark-count-heuristic",
 		"name": "Landmark count heuristic",
 		"aliases": ["LAMA landmark heuristic", "landmark tracking"],
@@ -3048,6 +3078,21 @@
 		]
 	},
 	{
+		"slug": "mppi",
+		"name": "MPPI",
+		"aliases": ["Model predictive path integral control", "Information-theoretic MPC"],
+		"kind": "optimization",
+		"refs": ["Williams et al. 2017", "Williams et al. 2018"],
+		"implementations": [
+			{
+				"crate": "evolutionary-planning",
+				"items": ["Mppi"],
+				"feature": null,
+				"summary": "The information-theoretic controller of Williams et al. 2018 with control bounds, Savitzky-Golay smoothing, samples around zero controls for recovery, and an ask/tell interface for parallel rollouts."
+			}
+		]
+	},
+	{
 		"slug": "mtd-f",
 		"name": "MTD(f)",
 		"aliases": ["Memory-enhanced Test Driver"],
@@ -3091,6 +3136,21 @@
 				"items": ["pareto_spanning_trees", "two_phase_spanning_trees"],
 				"feature": null,
 				"summary": "The exact Pareto set of spanning trees by branch and bound, and the two-phase method for two objectives."
+			}
+		]
+	},
+	{
+		"slug": "muzero-search",
+		"name": "MuZero search",
+		"aliases": ["MCTS over a learned model", "MuZero planning"],
+		"kind": "adversarial",
+		"refs": ["Schrittwieser et al. 2020"],
+		"implementations": [
+			{
+				"crate": "game-tree-search",
+				"items": ["ModelMcts", "Model", "MuZeroPuct"],
+				"feature": null,
+				"summary": "MCTS over a caller's learned model of hidden states, rewards, discounts, priors and values, with Q-values normalised per node or from known bounds; one model call per simulation, also in batches or with Gumbel root selection."
 			}
 		]
 	},
@@ -3497,13 +3557,13 @@
 		"name": "PBS",
 		"aliases": ["Priority-Based Search"],
 		"kind": "search",
-		"refs": ["Ma et al. 2019"],
+		"refs": ["Ma et al. 2019", "Signorile et al. 2026"],
 		"implementations": [
 			{
 				"crate": "mapf-search",
-				"items": ["pbs"],
+				"items": ["pbs", "pbs_lazy"],
 				"feature": null,
-				"summary": "Priority-based search, a depth-first search over partial priority orders between agents; fast, neither optimal nor complete."
+				"summary": "Priority-based search, a depth-first search over partial priority orders between agents; fast, neither optimal nor complete. `pbs_lazy` replans a child only when the search explores it."
 			}
 		]
 	},
@@ -3578,7 +3638,7 @@
 				"crate": "mapf-search",
 				"items": ["pibt"],
 				"feature": null,
-				"summary": "Priority inheritance with backtracking: plans one time step for all agents at a time, very fast, neither optimal nor complete."
+				"summary": "Priority inheritance with backtracking, with the swap rule of PIBT+ and the hindrance tie-break of LaCAM3: plans one time step for all agents at a time, very fast, neither optimal nor complete."
 			}
 		]
 	},
@@ -4281,6 +4341,27 @@
 		]
 	},
 	{
+		"slug": "set-based-collision-proof",
+		"name": "Set-based collision proof",
+		"aliases": ["Reachable-set collision certificate"],
+		"kind": "reachability",
+		"refs": [],
+		"implementations": [
+			{
+				"crate": "polyzonotope-reach",
+				"items": ["first_inside", "Collision"],
+				"feature": null,
+				"summary": "Steps a linear or nonlinear system until a step's sets provably fit inside one obstacle, and returns the step, the obstacle, the time and a box around the states then."
+			},
+			{
+				"crate": "robust-planning",
+				"items": ["check_edge_certified", "certify_collisions", "CollisionInputs"],
+				"feature": null,
+				"summary": "Upgrades an edge that is not proven safe to proven unsafe by replaying the path from one state of the start set, under the nominal or the full input sets."
+			}
+		]
+	},
+	{
 		"slug": "simulated-annealing",
 		"name": "Simulated annealing",
 		"aliases": ["SA"],
@@ -4465,6 +4546,21 @@
 				"items": ["Sst", "SstStarSchedule"],
 				"feature": null,
 				"summary": "SST with selection and pruning radii shrinking over epochs, which makes it asymptotically optimal."
+			}
+		]
+	},
+	{
+		"slug": "stochastic-muzero-search",
+		"name": "Stochastic MuZero search",
+		"aliases": ["MCTS over afterstates"],
+		"kind": "adversarial",
+		"refs": ["Antonoglou et al. 2022"],
+		"implementations": [
+			{
+				"crate": "game-tree-search",
+				"items": ["AfterstateMcts", "AfterstateModel", "ChancePrediction"],
+				"feature": null,
+				"summary": "MuZero search with chance: each action leads to an afterstate, and the outcome that lags most behind its predicted probability leads to the next state, without random sampling."
 			}
 		]
 	},
@@ -4872,6 +4968,25 @@
 				"items": ["Overlaps", "Conflict", "occupy"],
 				"feature": null,
 				"summary": "Models spatially exclusive workspaces as unary timelines, one per edge of an overlap graph, and names the zone and both tasks of a conflict."
+			}
+		]
+	},
+	{
+		"slug": "zonotope-containment",
+		"name": "Zonotope containment",
+		"aliases": ["Zonotope-in-zonotope test", "Sadraddini–Tedrake certificate"],
+		"kind": "reachability",
+		"refs": [
+			"Sadraddini & Tedrake 2019",
+			"Kulmburg & Althoff 2021",
+			"Kulmburg, Brkan & Althoff 2024"
+		],
+		"implementations": [
+			{
+				"crate": "polyzonotope",
+				"items": ["zonotope_containment", "contains_point"],
+				"feature": null,
+				"summary": "Three-valued test of a point, a zonotope or a sparse polynomial zonotope against a zonotope: inside by a Sadraddini–Tedrake certificate, not inside by a separating direction, both checked with outward rounding under the `sound` feature."
 			}
 		]
 	},

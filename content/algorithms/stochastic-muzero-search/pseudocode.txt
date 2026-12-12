@@ -1,0 +1,23 @@
+algorithm Stochastic-MuZero-Search(model, o, LEGAL, budget)
+  input: learned model with chance outcomes, observation o, legal root actions LEGAL, budget of simulations
+  output: the most visited root action, and each root action's visits and mean Q-value
+  s₀, P, v ← represent(o)
+  T ← tree with root s₀ and one child per action in LEGAL, with priors P
+  while not exhausted(budget) do
+    n ← root
+    path ← ⟨n⟩
+    while n is expanded do
+      if n is an afterstate then
+        n ← argmax over outcomes c of prior(c) / (N(c) + 1)   ▷ no sampling; ties go to the earliest
+      else
+        n ← argmax over actions c of score(n, c)              ▷ MuZero's PUCT
+      append(path, n)
+    if parent(n) is a state then
+      a, P, v ← afterstate(state(parent(n)), action(n))       ▷ P: the outcomes' probabilities
+      state(n), reward(n), discount(n) ← a, 0, 1
+    else
+      s, r, γ, P, v ← chance(state(parent(n)), outcome(n))    ▷ P: move priors
+      state(n), reward(n), discount(n) ← s, r, γ
+    expand(n, P)
+    backup(path, v)                          ▷ as in MuZero search
+  return the most visited child of the root, and every root action's statistics

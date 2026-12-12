@@ -1,0 +1,37 @@
+{
+	"description": "This test decides whether one *zonotope* (a center plus a list of generator vectors) lies inside another. The exact question is co-NP-complete, so the test has three answers, and the two definite ones are proofs. *Inside* comes from a certificate after Sadraddini and Tedrake: a matrix `Γ` that writes the inner generators and the shift between the centers as combinations of the outer generators, with no row of `|Γ|` summing to more than 1. Such a matrix is sufficient but not necessary; it comes from cheap linear algebra first and from a linear program if that fails. *Not inside* comes from a direction in which the inner set reaches further than the outer one. If neither is found, a depth-first search over the vertices of the inner zonotope can settle the case, at a cost exponential in its generators. The solvers only propose certificates, and interval arithmetic checks each one before it counts. Use it to show that a reachable set has come back into an earlier one, that a goal region holds a set, or that one search node covers another.",
+	"papers": [
+		{
+			"authors": "Sadra Sadraddini, Russ Tedrake",
+			"title": "Linear Encodings for Polytope Containment Problems",
+			"year": 2019,
+			"venue": "2019 IEEE 58th Conference on Decision and Control (CDC)",
+			"doi": "10.1109/CDC40024.2019.9029363",
+			"arxiv": "1903.05214",
+			"url": null,
+			"role": "introduces"
+		},
+		{
+			"authors": "Adrian Kulmburg, Matthias Althoff",
+			"title": "On the co-NP-completeness of the zonotope containment problem",
+			"year": 2021,
+			"venue": "European Journal of Control",
+			"doi": "10.1016/j.ejcon.2021.06.028",
+			"arxiv": null,
+			"url": null,
+			"role": "analyses"
+		},
+		{
+			"authors": "Adrian Kulmburg, Ivan Brkan, Matthias Althoff",
+			"title": "Search-based and Stochastic Solutions to the Zonotope and Ellipsotope Containment Problems",
+			"year": 2024,
+			"venue": "2024 European Control Conference (ECC)",
+			"doi": "10.23919/ECC64448.2024.10590884",
+			"arxiv": null,
+			"url": null,
+			"role": "extends"
+		}
+	],
+	"lineage": [],
+	"trace": null
+}

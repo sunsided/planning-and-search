@@ -1,0 +1,43 @@
+algorithm LaCAM*(agents, budget)
+  input: agents with starts and goals, budget
+  output: the best plan found, optimal for the sum of loss if the search ends by itself
+  n₀ ← node(starts), g(n₀) ← 0
+  STACK ← ⟨n₀⟩
+  n* ← nil                                   ▷ the node of the goal configuration
+  while STACK ≠ ∅ and not exhausted(budget) do
+    n ← top(STACK)
+    if n* = nil and config(n) = goals then
+      n* ← n
+    if QUEUE(n) = ∅ or not may-improve(n) then
+      pop(STACK)
+      continue
+    if n* ≠ nil and n ≠ n₀ and random() < 1 / 100 then
+      push(STACK, n₀)                        ▷ restart
+      continue
+    Q ← next-successor(n)                    ▷ constraints and PIBT, as in LaCAM
+    if Q = nil then
+      continue
+    if Q was seen before then
+      m ← node-of(Q)
+      link(n, m)
+      if g(n) + loss(n, m) < g(m) then
+        rewire(n)
+      if may-improve(m) then
+        push(STACK, m)
+    else
+      m ← node(Q, parent: n), g(m) ← g(n) + loss(n, m)
+      link(n, m)                             ▷ and m to n, if every edge has its reverse
+      push(STACK, m)
+  if n* = nil then
+    return failure                           ▷ unsolvable if STACK = ∅
+  return path-to(n*)                         ▷ optimal if STACK = ∅
+function may-improve(n)
+  return n* = nil or g(n) + h(n) < g(n*)     ▷ h: sum of the agents' distances to their goals
+procedure rewire(n)
+  for each node m that Dijkstra from n over the links reaches at a cost below g(m) do
+    g(m) ← that cost
+    parent(m) ← its predecessor
+    if n* ≠ nil and may-improve(m) then
+      push(STACK, m)
+function loss(n, m)
+  return the number of agents that do not both start and end the step at their goal

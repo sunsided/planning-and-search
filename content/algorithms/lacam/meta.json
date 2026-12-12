@@ -1,0 +1,24 @@
+{
+	"description": "LaCAM finds a collision-free plan for many agents by a depth-first search over *configurations*, which hold one vertex per agent. Listing every successor of a configuration is hopeless with many agents, so LaCAM asks PIBT for one successor at a time. Each configuration keeps a queue of *constraints*, each a set of fixed moves for its first agents in priority order; every visit takes the oldest one, queues a child for each move of the next agent, and lets PIBT move the other agents around the fixed ones. The first visit has no constraint and is plain PIBT, so easy instances are solved about as fast as with PIBT; where PIBT would circle forever, the constraints force other configurations. In time they fix every move of every agent, so LaCAM is complete: it finds a plan if one exists, and otherwise proves that there is none, which is practical only for small instances. The plan has no quality guarantee; use LaCAM* to improve it.",
+	"papers": [
+		{
+			"authors": "Keisuke Okumura",
+			"title": "LaCAM: Search-Based Algorithm for Quick Multi-Agent Pathfinding",
+			"year": 2023,
+			"venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+			"doi": "10.1609/aaai.v37i10.26377",
+			"arxiv": null,
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "pibt",
+			"name": null,
+			"relation": "builds-on",
+			"source": "mapf-search, src/lacam.rs: \"lazy constraints addition search over joint configurations, with PIBT as the successor generator\""
+		}
+	],
+	"trace": null
+}

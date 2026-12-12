@@ -1,0 +1,20 @@
+algorithm MPPI(rollout, N, K, Σ, λ, α)
+  input: rollout cost of a control sequence from a state, horizon N, samples K, noise covariance Σ, temperature λ, persistence α
+  output: one control per period, in closed loop
+  U ← ⟨0, …, 0⟩                              ▷ the plan: N controls
+  repeat
+    x ← current state
+    for k in 1, …, K do                      ▷ ask; independent, so also in parallel
+      M_k ← U, or 0 for a small share of the samples   ▷ the zero samples help to recover
+      V_k ← M_k + noise, each step drawn from N(0, Σ)
+      S_k ← rollout(x, clamp(V_k)) + correction(V_k, M_k)
+    β ← min over k of S_k
+    for k in 1, …, K do                      ▷ tell
+      w_k ← exp(−(S_k − β) / λ)
+    U ← ∑ w_k · V_k / ∑ w_k                  ▷ unchanged if every rollout failed
+    U ← clamp(smooth(U))                     ▷ optional Savitzky-Golay filter over time
+    execute the first control of U
+    U ← U shifted by one step, its last control repeated
+  until the task ends
+function correction(V, M)
+  return λ · ∑ over the steps t of ((m_t − α · u_t)ᵀ Σ⁻¹ v_t − ½ · m_tᵀ Σ⁻¹ m_t)   ▷ importance weight: charges control effort

@@ -1,0 +1,27 @@
+algorithm First-Inside(X₀, ⟨U₁, …, U_k⟩, OBSTACLES)
+  input: start set X₀, one input set per step, polytopes OBSTACLES
+  output: a proven collision (step, obstacle, time, box), or nil if none was proven
+  X ← X₀
+  t ← 0
+  for i in 1, …, k do
+    X′, R, r ← reach-step(X, U_i)            ▷ end set, set over the whole step, step length
+    for each O in OBSTACLES do
+      if X′ ⊆ O is proven then
+        return (i, O, t + r, hull(X′))
+    for each O in OBSTACLES do
+      if R ⊆ O is proven then
+        return (i, O, [t, t + r], hull(R))
+    X ← X′
+    t ← t + r
+  return nil
+function Certify-Edge(X₀, path, control, COVER, OBSTACLES)
+  if every set in COVER is proven disjoint from every obstacle then
+    return Safe
+  if a point of some set in COVER lies in an obstacle then
+    x ← the state of X₀ with the same factor values as that point
+  else
+    x ← center(X₀)
+  U ← the input sets of path and control, or only their centers   ▷ full or nominal inputs
+  if First-Inside(box(x), U, OBSTACLES) ≠ nil then
+    return Unsafe
+  return Indeterminate

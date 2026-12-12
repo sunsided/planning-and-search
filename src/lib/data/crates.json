@@ -1,7 +1,7 @@
 [
 	{
 		"name": "connector-routing",
-		"version": "0.1.1",
+		"version": "0.1.2",
 		"repo": "sunsided/connector-routing",
 		"description": "Connector routing for diagrams and schematics: many orthogonal connectors at once with bend, length and crossing costs, negotiated congestion, rip-up and reroute, and nudging",
 		"license": "MIT OR Apache-2.0",
@@ -187,12 +187,12 @@
 	},
 	{
 		"name": "evolutionary-planning",
-		"version": "0.1.1",
+		"version": "0.1.2",
 		"repo": "sunsided/evolutionary-planning",
-		"description": "Evolutionary planning for no_std: genetic algorithms, evolution strategies, CMA-ES and multi-objective evolutionary search over plans, paths and trajectories",
+		"description": "Evolutionary planning for no_std: genetic algorithms, evolution strategies, CMA-ES, MPPI control and multi-objective evolutionary search over plans, paths and trajectories",
 		"license": "MIT OR Apache-2.0",
 		"msrv": "1.85",
-		"keywords": ["genetic-algorithm", "evolutionary", "cma-es", "nsga2", "planning"],
+		"keywords": ["genetic-algorithm", "mppi", "cma-es", "nsga2", "planning"],
 		"deps": [
 			{
 				"name": "sas-plus",
@@ -209,6 +209,7 @@
 				"kind": "ul",
 				"items": [
 					"Robotics and control engineers who optimise trajectories or motion parameters online, where the objective is a black box or a simulation and gradients are not available.",
+					"Anyone looking for sampling-based model predictive control: MPPI steers a vehicle, drone or arm in closed loop from nothing but a simulation of its dynamics and a cost, and its rollouts can be evaluated in parallel.",
 					"Game AI and simulation developers who plan with rolling-horizon evolution over their own forward model, or who need a robustness score for temporal-logic (STL) requirements.",
 					"People with several competing objectives (time, energy, risk) who want a Pareto front from NSGA-II, NSGA-III or MOEA/D instead of a hand-tuned weighted sum.",
 					"Researchers who want reproducible, budget-exact runs of the reference algorithms on embedded or `no_std` targets.",
@@ -232,6 +233,7 @@
 			"map-elites",
 			"memetic-algorithm",
 			"moea-d",
+			"mppi",
 			"nsga-ii",
 			"nsga-iii",
 			"rades",
@@ -244,7 +246,7 @@
 	},
 	{
 		"name": "game-tree-search",
-		"version": "0.2.4",
+		"version": "0.2.5",
 		"repo": "sunsided/game-tree-search",
 		"description": "Adversarial game-tree search for computer opponents in board, card and turn-based games: minimax, negamax, alpha-beta, principal variation search, MTD(f), iterative deepening with transposition tables, expectimax and Monte Carlo tree search",
 		"license": "MIT OR Apache-2.0",
@@ -283,11 +285,13 @@
 			"minimax",
 			"monte-carlo-tree-search",
 			"mtd-f",
+			"muzero-search",
 			"negamax",
 			"principal-variation-search",
 			"puct",
 			"quiescence-search",
 			"root-parallel-mcts",
+			"stochastic-muzero-search",
 			"transposition-table",
 			"tree-parallel-mcts"
 		],
@@ -371,9 +375,9 @@
 	},
 	{
 		"name": "mapf-search",
-		"version": "0.4.0",
+		"version": "0.6.2",
 		"repo": "sunsided/mapf-search",
-		"description": "Multi-agent pathfinding on grids and graphs: CBS with its improvements and independence detection, CBS-TA, FOCBS, ECBS, ICTS, PBS, PIBT, PIBT*_T, CA*, WHCA*, ADPP, rendezvous coordination, M*, EPEA*, MAPF-LNS2 and multi-objective MO-CBS",
+		"description": "Multi-agent pathfinding on grids and graphs: CBS with its improvements and independence detection, CBS-TA, FOCBS, ECBS, ICTS, PBS, PIBT, LaCAM, LaCAM*, PIBT*_T, CA*, WHCA*, ADPP, rendezvous coordination, M*, EPEA*, MAPF-LNS2 and multi-objective MO-CBS",
 		"license": "MIT OR Apache-2.0",
 		"msrv": "1.86",
 		"keywords": ["mapf", "multi-agent", "pathfinding", "cbs", "robotics"],
@@ -419,6 +423,8 @@
 			"epea-star",
 			"focbs",
 			"icts",
+			"lacam",
+			"lacam-star",
 			"m-star",
 			"mapf-lns2",
 			"mo-cbs",
@@ -778,7 +784,7 @@
 	},
 	{
 		"name": "polyzonotope",
-		"version": "0.4.2",
+		"version": "0.5.0",
 		"repo": "sunsided/polyzonotope",
 		"description": "Sparse polynomial zonotopes, zonotopes and interval boxes for set-based reachability analysis, no_std and optionally with outward rounding",
 		"license": "MIT OR Apache-2.0",
@@ -812,12 +818,12 @@
 				"text": "The crate is `no_std` with `alloc`, forbids `unsafe`, and with the `sound` feature rounds every enclosure outward, so its proofs hold in floating point too. Its main operations are cross-checked against [CORA](https://github.com/TUMcps/CORA), the MATLAB toolbox for reachability analysis."
 			}
 		],
-		"algorithms": ["girard-reduction", "pca-reduction"],
+		"algorithms": ["girard-reduction", "pca-reduction", "zonotope-containment"],
 		"about": "who"
 	},
 	{
 		"name": "polyzonotope-reach",
-		"version": "0.1.3",
+		"version": "0.2.0",
 		"repo": "sunsided/polyzonotope",
 		"description": "Validated reachable-set over-approximation of linear and nonlinear dynamics with sparse polynomial zonotopes",
 		"license": "MIT OR Apache-2.0",
@@ -844,7 +850,8 @@
 		"algorithms": [
 			"conservative-linearization",
 			"conservative-polynomialization",
-			"linear-system-reachability"
+			"linear-system-reachability",
+			"set-based-collision-proof"
 		],
 		"about": "who"
 	},
@@ -928,7 +935,7 @@
 	},
 	{
 		"name": "robust-planning",
-		"version": "0.2.1",
+		"version": "0.3.0",
 		"repo": "sunsided/robust-planning",
 		"description": "Motion planning over reachable sets under bounded uncertainty: Robust-RRT, Robust RRT* and reachability-guided A* with conservative safety proofs",
 		"license": "MIT OR Apache-2.0",
@@ -961,7 +968,12 @@
 				]
 			}
 		],
-		"algorithms": ["reachability-guided-a-star", "robust-rrt", "robust-rrt-star"],
+		"algorithms": [
+			"reachability-guided-a-star",
+			"robust-rrt",
+			"robust-rrt-star",
+			"set-based-collision-proof"
+		],
 		"about": "who"
 	},
 	{
@@ -1161,7 +1173,7 @@
 	},
 	{
 		"name": "task-allocation",
-		"version": "0.2.0",
+		"version": "0.2.1",
 		"repo": "sunsided/task-allocation",
 		"description": "Decentralized multi-agent task allocation: consensus-based bundle algorithm (CBBA) and auctions that converge to conflict-free assignments over delayed, intermittent communication",
 		"license": "MIT OR Apache-2.0",

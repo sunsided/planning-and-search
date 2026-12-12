@@ -1,5 +1,5 @@
 {
-	"description": "PBS finds a plan for many agents quickly by searching over priorities between agents. A node of its search tree holds a partial *priority order* (which agents must give way to which) and one path per agent: the cheapest path that avoids the paths of all agents above it. For the earliest conflict between agents `a` and `b`, PBS makes two children, \"`a` above `b`\" and \"`b` above `a`\". Each child replans the new lower agent, then every agent below it that now collides with an agent above it. The search is depth-first and tries the cheaper child first; it is neither optimal nor complete, so use it when a good plan is needed fast.",
+	"description": "PBS finds a plan for many agents quickly by searching over priorities between agents. A node of its search tree holds a partial *priority order* (which agents must give way to which) and one path per agent: the cheapest path that avoids the paths of all agents above it. For the earliest conflict between agents `a` and `b`, PBS makes two children, \"`a` above `b`\" and \"`b` above `a`\". Each child replans the new lower agent, then every agent below it that now collides with an agent above it. The search is depth-first and tries the cheaper child first; it is neither optimal nor complete, so use it when a good plan is needed fast. The variant `pbs_lazy` replans a child only when the search takes it up, and tries the child with fewer agents to replan first; it saves work where replanning is expensive, as with many agents on large maps, but its plans usually cost more.",
 	"papers": [
 		{
 			"authors": "Hang Ma, Daniel Harabor, Peter J. Stuckey, Jiaoyang Li, Sven Koenig",
@@ -10,6 +10,16 @@
 			"arxiv": null,
 			"url": null,
 			"role": "introduces"
+		},
+		{
+			"authors": "Federico Signorile, Raffaele Carli, Alessandro Bertogli, Roberto Olmi, Sven Koenig, Mariagrazia Dotoli",
+			"title": "Bridging Continuous-Time MAPF and Industrial AGV Fleet Coordination with Lazy Priority-Based Search",
+			"year": 2026,
+			"venue": "arXiv preprint",
+			"doi": null,
+			"arxiv": "2611.30874",
+			"url": null,
+			"role": "extends"
 		}
 	],
 	"lineage": [

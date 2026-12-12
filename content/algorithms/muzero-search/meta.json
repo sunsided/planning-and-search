@@ -1,0 +1,30 @@
+{
+	"description": "MuZero search is Monte Carlo tree search that plans with a learned model instead of the rules of the game. The model has a *representation* function, which turns an observation into the hidden state of the root, and a *dynamics* function, which gives for a hidden state and an action the next hidden state, the reward, a discount, move priors and a value. Each simulation descends by PUCT to an action not tried before, makes one model call to add its state, and backs the predicted value up the path, where a parent sees `reward + discount · value`. These values have no fixed range, so selection first rescales them to `[0, 1]`, by default between the lowest and highest value seen at the node. Only the legal actions at the root are known; below it, the search trusts the model. Use it when the rules are unknown or too slow to search and you can train such a model; the training stays outside the crate.",
+	"papers": [
+		{
+			"authors": "Julian Schrittwieser, Ioannis Antonoglou, Thomas Hubert, Karen Simonyan, Laurent Sifre, Simon Schmitt, Arthur Guez, Edward Lockhart, Demis Hassabis, Thore Graepel, Timothy Lillicrap, David Silver",
+			"title": "Mastering Atari, Go, chess and shogi by planning with a learned model",
+			"year": 2020,
+			"venue": "Nature",
+			"doi": "10.1038/s41586-020-03051-4",
+			"arxiv": null,
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "monte-carlo-tree-search",
+			"name": null,
+			"relation": "builds-on",
+			"source": "game-tree-search, src/mcts/model.rs: \"Monte Carlo tree search over a learned model (`MuZero`, Schrittwieser et al. 2020)\""
+		},
+		{
+			"slug": "puct",
+			"name": null,
+			"relation": "builds-on",
+			"source": "game-tree-search, src/mcts/policy.rs: \"The PUCT rule of `MuZero`\""
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,28 @@
+algorithm MuZero-Search(model, o, LEGAL, budget)
+  input: learned model, observation o, legal root actions LEGAL, budget of simulations
+  output: the most visited root action, and each root action's visits and mean Q-value
+  s₀, P, v ← represent(o)
+  T ← tree with root s₀ and one child per action in LEGAL, with priors P
+  while not exhausted(budget) do
+    n ← root
+    path ← ⟨n⟩
+    while n is expanded do
+      n ← argmax over children c of score(n, c)
+      append(path, n)
+    s, r, γ, P, v ← dynamics(state(parent(n)), action(n))   ▷ the only model call
+    state(n), reward(n), discount(n) ← s, r, γ
+    expand(n, P)                             ▷ one child per action of the model
+    backup(path, v)
+  return the most visited child of the root, and every root action's statistics
+function score(n, c)
+  k ← c-init + ln((N(n) + c-base + 1) / c-base)
+  u ← k · prior(c) · √N(n) / (1 + N(c))
+  if N(c) = 0 then
+    return u                                 ▷ an untried action counts as the worst value
+  return normalise(Q(c)) + u                 ▷ to [0, 1] over n, for the side to move at n
+procedure backup(path, v)
+  for each node m in path, from the leaf to the root do
+    N(m) ← N(m) + 1
+    W(m) ← W(m) + v
+    Q(m) ← reward(m) + discount(m) · W(m) / N(m)
+    v ← reward(m) + discount(m) · v          ▷ what the parent sees

@@ -1,0 +1,19 @@
+{
+	"description": "A reachable set is an outer bound, so when it overlaps an obstacle, nothing is decided: the overlap may come only from the over-approximation. But when the whole set fits *inside* the obstacle, every trajectory is inside it too, and the collision is proven. This method advances the reachable set step by step and tests after each step whether it fits inside one of the obstacles: first the set at the end of the step, which is tighter, then the set over the whole step. A wide start set rarely fits, so `robust-planning` starts from a small box around one possible start state, chosen so that it leads into an obstacle if such a point is found, and replays the whole path from there. Use it to tell an unsafe motion from one that is only not proven safe, for example to report a real counterexample; a planner that only needs safe edges can skip it.",
+	"papers": [],
+	"lineage": [
+		{
+			"slug": "linear-system-reachability",
+			"name": null,
+			"relation": "builds-on",
+			"source": "polyzonotope-reach, src/collision.rs: \"Returned by NonlinearReach::first_inside and LinearReach::first_inside\""
+		},
+		{
+			"slug": "conservative-linearization",
+			"name": null,
+			"relation": "builds-on",
+			"source": "polyzonotope-reach, src/nonlinear/driver.rs: first_inside stops \"at the first step whose sets, every piece of them, are proven inside one obstacle\""
+		}
+	],
+	"trace": null
+}
