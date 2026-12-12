@@ -80,8 +80,31 @@ export interface PopulationFrame {
 	note: string;
 }
 
+/** A robot that a controller steers past round obstacles, in a square of `size`. */
+export interface ControlScene {
+	kind: 'control';
+	size: number;
+	/** Centre and radius of each obstacle. */
+	obstacles: [x: number, y: number, r: number][];
+	radius: number;
+	goal: [number, number];
+	/** Where the robot was before each step, and at the end. */
+	path: [number, number][];
+}
+
+export interface ControlFrame {
+	/** The index in `path` where the robot is. */
+	step: number;
+	/** Some of the plans the controller sampled, as the positions they lead to. */
+	samples: [number, number][][];
+	/** The plan it executes the first step of. */
+	plan: [number, number][];
+	note: string;
+}
+
 export type Trace =
 	| { scene: GridScene; frames: GridFrame[]; legend: string }
 	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string }
 	| { scene: MapfScene; frames: MapfFrame[]; legend: string }
-	| { scene: PopulationScene; frames: PopulationFrame[]; legend: string };
+	| { scene: PopulationScene; frames: PopulationFrame[]; legend: string }
+	| { scene: ControlScene; frames: ControlFrame[]; legend: string };

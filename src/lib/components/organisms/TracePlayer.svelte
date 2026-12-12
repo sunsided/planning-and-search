@@ -2,6 +2,7 @@
 	import Icon from '#lib/components/atoms/Icon.svelte';
 	import GridView from '#lib/components/molecules/GridView.svelte';
 	import MapfView from '#lib/components/molecules/MapfView.svelte';
+	import ControlView from '#lib/components/molecules/ControlView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
 	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
@@ -38,7 +39,7 @@
 	onDestroy(stop);
 
 	/** Milliseconds per frame: a search step is a glance, a time step a move to follow. */
-	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220 };
+	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220, control: 120 };
 	const KEY_LEGEND = $derived(
 		{
 			grid: [
@@ -62,6 +63,12 @@
 				['candidate', 'candidate'],
 				['best', 'best so far'],
 				['optimum', 'optimum']
+			],
+			control: [
+				['tree', 'sampled plan'],
+				['plan', 'plan'],
+				['path', 'path driven'],
+				['wall', 'obstacle']
 			]
 		}[trace.scene.kind]
 	);
@@ -75,6 +82,8 @@
 			<MapfView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'population'}
 			<PopulationView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'control'}
+			<ControlView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -224,6 +233,11 @@
 	}
 	.swatch.rewired {
 		background: var(--viz-rewired);
+	}
+	.swatch.plan {
+		block-size: var(--viz-stroke);
+		border-radius: 0;
+		background: var(--viz-current);
 	}
 	.swatch.cost {
 		inline-size: 2.4em;

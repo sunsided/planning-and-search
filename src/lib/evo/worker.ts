@@ -1,13 +1,28 @@
-// Runs an optimizer off the page's thread. The package throws on arguments it rejects; the
-// page shows that message.
+// Runs an optimizer, or MPPI steering the robot, off the page's thread. The package throws on
+// arguments it rejects; the page shows that message.
 
-import type { Problem, Run } from './runs.ts';
+import { CONTROL, LAYOUTS } from './control.ts';
+import { drive } from './drive.ts';
+import { PROBLEMS, RUNS } from './runs.ts';
 import { solve } from './solve.ts';
 
-onmessage = ({ data }: MessageEvent<{ id: number; run: Run; problem: Problem; seed: number }>) => {
+export interface Request {
+	id: number;
+	task: 'optimize' | 'drive';
+	/** The algorithm's slug, and the index of the problem or layout. */
+	slug: string;
+	choice: number;
+	seed: number;
+}
+
+onmessage = ({ data: r }: MessageEvent<Request>) => {
 	try {
-		postMessage({ id: data.id, outcome: solve(data.run, data.problem, data.seed) });
+		const outcome =
+			r.task === 'drive'
+				? drive(CONTROL[r.slug], LAYOUTS[r.choice], r.seed)
+				: solve(RUNS[r.slug], PROBLEMS[r.choice], r.seed);
+		postMessage({ id: r.id, outcome });
 	} catch (e) {
-		postMessage({ id: data.id, error: (e as Error).message });
+		postMessage({ id: r.id, error: (e as Error).message });
 	}
 };

@@ -1,29 +1,33 @@
 <script lang="ts" module>
+	import type { ControlRun } from '#lib/evo/control.js';
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
 
-	export interface Demo {
-		run: Run;
-		/** The optimizer's run on the first problem with seed 1, from the build. */
-		outcome: Outcome;
-	}
+	/** What a page runs: an optimizer on a function, or MPPI steering a robot. */
+	export type Demo = { slug: string; outcome: Outcome } & (
+		{ task: 'optimize'; run: Run } | { task: 'drive'; run: ControlRun }
+	);
 </script>
 
 <script lang="ts">
 	import RichText from '#lib/components/atoms/RichText.svelte';
-	import { PROBLEMS, program } from '#lib/evo/runs.js';
+	import { LAYOUTS, program as driveProgram } from '#lib/evo/control.js';
+	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
+	import type { Request } from '#lib/evo/worker.js';
 	import { onDestroy } from 'svelte';
 	import TracePlayer from './TracePlayer.svelte';
 
 	/**
-	 * An optimizer to run on a function of two values, with a seed of the reader's own. It opens
-	 * with the run the build made; the optimizer itself loads, in a worker, when the reader first
-	 * picks another function or seed. A run takes milliseconds, so a choice starts it at once.
+	 * An optimizer to run on a function of two values, or MPPI to steer a robot past obstacles,
+	 * with a seed of the reader's own. It opens with the run the build made, on the first choice
+	 * with seed 1; the package loads, in a worker, when the reader first picks another choice or
+	 * seed. A run takes at most about a second, so a choice starts it at once.
 	 */
 	let { demo, label }: { demo: Demo; label: string } = $props();
 
 	const id = $props.id();
-	let problem = $state(PROBLEMS[0]);
+	const choices = $derived(demo.task === 'drive' ? LAYOUTS : PROBLEMS);
+	let choice = $state(0);
 	let seed = $state(1);
 	let outcome: Outcome = $derived(demo.outcome);
 	let running = $state(false);
@@ -38,6 +42,12 @@
 			? 'The seed is a whole number from 0.'
 			: failure || (running ? 'Running…' : outcome.summary)
 	);
+	const code = $derived.by(() => {
+		const s = valid ? seed : 1;
+		return demo.task === 'drive'
+			? driveProgram(demo.run, LAYOUTS[choice], s)
+			: optimizeProgram(demo.run, PROBLEMS[choice], s);
+	});
 
 	function start() {
 		if (!valid) return;
@@ -50,25 +60,21 @@
 			}: MessageEvent<{ id: number } & ({ outcome: Outcome } | { error: string })>) => {
 				if (data.id !== asked) return;
 				running = false;
-				if ('error' in data) failure = `The optimizer stopped: ${data.error}`;
+				if ('error' in data) failure = `The run stopped: ${data.error}`;
 				else outcome = data.outcome;
 			};
 			worker.onerror = (e) => {
 				running = false;
-				failure = `The optimizer did not run: ${e.message || 'its module did not load'}.`;
+				failure = `It did not run: ${e.message || 'its module did not load'}.`;
 				worker?.terminate();
 				worker = undefined;
 			};
 		}
-		worker.postMessage({
-			id: ++asked,
-			run: $state.snapshot(demo.run),
-			problem: $state.snapshot(problem),
-			seed
-		});
+		const request: Request = { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
+		worker.postMessage(request);
 	}
-	function pick(p: (typeof PROBLEMS)[number]) {
-		problem = p;
+	function pick(i: number) {
+		choice = i;
 		start();
 	}
 	onDestroy(() => worker?.terminate());
@@ -77,10 +83,14 @@
 <div class="runner">
 	<p class="hint"><RichText text={demo.run.hint} /></p>
 	<div class="input">
-		<div class="problems" role="group" aria-label="Functions to minimize">
-			{#each PROBLEMS as p (p.cost)}
-				<button type="button" aria-pressed={problem === p} onclick={() => pick(p)}>
-					{p.name}
+		<div
+			class="choices"
+			role="group"
+			aria-label={demo.task === 'drive' ? 'Layouts' : 'Functions to minimize'}
+		>
+			{#each choices as c, i (c.name)}
+				<button type="button" aria-pressed={choice === i} onclick={() => pick(i)}>
+					{c.name}
 				</button>
 			{/each}
 		</div>
@@ -105,7 +115,7 @@
 
 	<details>
 		<summary>The same run in JavaScript</summary>
-		<pre><code>{program(demo.run, problem, valid ? seed : 1)}</code></pre>
+		<pre><code>{code}</code></pre>
 	</details>
 </div>
 
@@ -119,13 +129,13 @@
 		max-inline-size: var(--measure);
 	}
 	.input,
-	.problems {
+	.choices {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2) var(--space-4);
 	}
-	.problems {
+	.choices {
 		gap: var(--space-2);
 	}
 	button {

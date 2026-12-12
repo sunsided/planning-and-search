@@ -63,7 +63,12 @@
 				{#if a.demo.kind === 'mapf'}
 					<MapfRunner demo={a.demo} label="{a.name} on a small map" />
 				{:else}
-					<EvoRunner demo={a.demo} label="{a.name} on a function of two values" />
+					<EvoRunner
+						demo={a.demo}
+						label={a.demo.task === 'drive'
+							? `${a.name} steering a robot past obstacles`
+							: `${a.name} on a function of two values`}
+					/>
 				{/if}
 			{/key}
 		</section>

@@ -1,5 +1,6 @@
+import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { RUNS } from '#lib/evo/runs.js';
-import type { PopulationFrame } from '#lib/traces/types.js';
+import type { ControlFrame, PopulationFrame } from '#lib/traces/types.js';
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import EvoRunner from './EvoRunner.svelte';
 
@@ -29,6 +30,8 @@ const frames: PopulationFrame[] = [0, 1, 2, 3].map((g) => ({
 export const CmaEs: Story = {
 	args: {
 		demo: {
+			task: 'optimize',
+			slug: 'cma-es',
 			run: RUNS['cma-es'],
 			outcome: {
 				trace: {
@@ -47,5 +50,46 @@ export const CmaEs: Story = {
 			}
 		},
 		label: 'CMA-ES on a function of two values'
+	}
+};
+
+// A made-up drive around the pillar, for the same reason.
+const path: [number, number][] = Array.from({ length: 41 }, (_, k) => [
+	1 + k * 0.2,
+	5 + 1.8 * Math.sin((Math.PI * k) / 40)
+]);
+const drive: ControlFrame[] = [0, 10, 20, 30].map((step) => ({
+	step,
+	samples: [-0.4, 0, 0.4].map((bend) =>
+		path.slice(step + 1, step + 11).map(([x, y], i): [number, number] => [x, y + bend * i * 0.1])
+	),
+	plan: path.slice(step + 1, step + 11),
+	note: `Step ${step + 1}`
+}));
+
+/** MPPI steering the robot, on a made-up drive. A layout loads the real controller. */
+export const Mppi: Story = {
+	args: {
+		demo: {
+			task: 'drive',
+			slug: 'mppi',
+			run: CONTROL.mppi,
+			outcome: {
+				trace: {
+					scene: {
+						kind: 'control',
+						size: 10,
+						obstacles: LAYOUTS[0].obstacles,
+						radius: 0.3,
+						goal: [9, 5],
+						path
+					},
+					frames: drive,
+					legend: 'A made-up drive around the pillar.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'MPPI steering a robot past obstacles'
 	}
 };
