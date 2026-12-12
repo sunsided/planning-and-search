@@ -98,6 +98,9 @@
 	--viz-agent-6: light-dark(#008a17, #0aac23);
 	--viz-agent-7: light-dark(#6a4ce2, #9887ef);
 	--viz-agent-8: light-dark(#ec4647, #eb6263);
+	/* The cost under an optimizer: this hue over the ground, more opaque where costlier. One hue
+	   reads the same way on the light and the dark ground, and stays apart from the candidates. */
+	--viz-cost: var(--viz-agent-1);
 	--viz-stroke-thin: 1px;
 	--viz-stroke: 2px;
 	--viz-stroke-bold: 3px;

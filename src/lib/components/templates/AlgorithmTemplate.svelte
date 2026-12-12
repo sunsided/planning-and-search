@@ -7,6 +7,7 @@
 	import Lineage, { type LineageItem } from '#lib/components/molecules/Lineage.svelte';
 	import PaperList from '#lib/components/molecules/PaperList.svelte';
 	import Pseudocode from '#lib/components/molecules/Pseudocode.svelte';
+	import EvoRunner from '#lib/components/organisms/EvoRunner.svelte';
 	import MapfRunner from '#lib/components/organisms/MapfRunner.svelte';
 	import TracePlayer from '#lib/components/organisms/TracePlayer.svelte';
 	import type { AlgorithmPage } from '#lib/server/algorithms.js';
@@ -58,7 +59,13 @@
 	{#if a.demo}
 		<section aria-labelledby="run">
 			<h2 id="run">Run it</h2>
-			{#key a.slug}<MapfRunner demo={a.demo} label="{a.name} on a small map" />{/key}
+			{#key a.slug}
+				{#if a.demo.kind === 'mapf'}
+					<MapfRunner demo={a.demo} label="{a.name} on a small map" />
+				{:else}
+					<EvoRunner demo={a.demo} label="{a.name} on a function of two values" />
+				{/if}
+			{/key}
 		</section>
 	{/if}
 

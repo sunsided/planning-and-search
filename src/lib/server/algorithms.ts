@@ -6,7 +6,10 @@
 import { check, findCycle, type Meta } from '#lib/algorithm-meta.js';
 import { parse, type Line } from '#lib/pseudo.js';
 import { ALGORITHMS, docsItem, type Algorithm } from '#lib/algorithms.js';
-import type { Demo } from '#lib/components/organisms/MapfRunner.svelte';
+import type { Demo as EvoDemo } from '#lib/components/organisms/EvoRunner.svelte';
+import type { Demo as MapfDemo } from '#lib/components/organisms/MapfRunner.svelte';
+import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
+import { solve as optimize } from '#lib/evo/solve.js';
 import { MAPS, RUNS } from '#lib/mapf/runs.js';
 import { solve } from '#lib/mapf/solve.js';
 import { CRATES, categoryOf } from '#lib/registry.js';
@@ -68,7 +71,7 @@ export interface AlgorithmPage {
 	pseudocode: Line[] | null;
 	trace: Trace | null;
 	/** A solver to run in the page; null where the crate has no build for the browser. */
-	demo: Demo | null;
+	demo: ({ kind: 'mapf' } & MapfDemo) | ({ kind: 'evo' } & EvoDemo) | null;
 	implementations: {
 		crate: string;
 		summary: string;
@@ -114,7 +117,11 @@ export function algorithmPage(slug: string): AlgorithmPage | null {
 		builtUponBy: builtUponBy.sort((x, y) => x.name.localeCompare(y.name)),
 		pseudocode: PSEUDO.get(slug) ?? null,
 		trace: meta?.trace ? TRACES[meta.trace]() : null,
-		demo: RUNS[slug] ? { run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) } : null,
+		demo: RUNS[slug]
+			? { kind: 'mapf', run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) }
+			: EVO_RUNS[slug]
+				? { kind: 'evo', run: EVO_RUNS[slug], outcome: optimize(EVO_RUNS[slug], PROBLEMS[0], 1) }
+				: null,
 		implementations: impls.map((i) => ({
 			crate: i.crate,
 			summary: i.summary,

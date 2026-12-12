@@ -4,7 +4,8 @@
 //
 // Grid and plane traces come from small re-implementations on fixed toy instances
 // (src/lib/traces/*.ts); issue #1 is about taking them from the crates instead. Multi-agent
-// plans already do: the crate itself computes them (src/lib/mapf/).
+// plans and the populations of optimizers already do: the crates themselves compute them
+// (src/lib/mapf/, src/lib/evo/).
 
 /** A 4-connected grid; cells are numbered row-major, `y * width + x`. */
 export interface GridScene {
@@ -60,7 +61,27 @@ export interface MapfFrame {
 	note: string;
 }
 
+/** A cost function of two values over a box, drawn as a map of its cost. */
+export interface PopulationScene {
+	kind: 'population';
+	lower: [number, number];
+	upper: [number, number];
+	/** The cost at `side × side` points, row by row from the top: a level from 0 (lowest) up. */
+	levels: number[];
+	side: number;
+	optimum: [number, number];
+}
+
+export interface PopulationFrame {
+	/** The candidates evaluated since the frame before. */
+	points: [number, number][];
+	/** The best candidate so far. */
+	best: [number, number];
+	note: string;
+}
+
 export type Trace =
 	| { scene: GridScene; frames: GridFrame[]; legend: string }
 	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string }
-	| { scene: MapfScene; frames: MapfFrame[]; legend: string };
+	| { scene: MapfScene; frames: MapfFrame[]; legend: string }
+	| { scene: PopulationScene; frames: PopulationFrame[]; legend: string };

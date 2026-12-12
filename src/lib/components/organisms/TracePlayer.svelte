@@ -3,6 +3,7 @@
 	import GridView from '#lib/components/molecules/GridView.svelte';
 	import MapfView from '#lib/components/molecules/MapfView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
+	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
 	import { onDestroy } from 'svelte';
 
@@ -37,7 +38,7 @@
 	onDestroy(stop);
 
 	/** Milliseconds per frame: a search step is a glance, a time step a move to follow. */
-	const PACE = { grid: 140, plane: 140, mapf: 450 };
+	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220 };
 	const KEY_LEGEND = $derived(
 		{
 			grid: [
@@ -55,7 +56,13 @@
 				['path', 'best path'],
 				['wall', 'obstacle']
 			],
-			mapf: [['wall', 'wall']]
+			mapf: [['wall', 'wall']],
+			population: [
+				['cost', 'cost, low to high'],
+				['candidate', 'candidate'],
+				['best', 'best so far'],
+				['optimum', 'optimum']
+			]
 		}[trace.scene.kind]
 	);
 </script>
@@ -66,6 +73,8 @@
 			<GridView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'mapf'}
 			<MapfView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'population'}
+			<PopulationView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -215,5 +224,31 @@
 	}
 	.swatch.rewired {
 		background: var(--viz-rewired);
+	}
+	.swatch.cost {
+		inline-size: 2.4em;
+		background: linear-gradient(
+			to right,
+			var(--viz-ground),
+			color-mix(in oklab, var(--viz-cost) 55%, var(--viz-ground))
+		);
+		box-shadow: inset 0 0 0 var(--viz-stroke-thin) var(--color-line);
+	}
+	.swatch.candidate {
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 50%;
+		background: var(--viz-current);
+	}
+	.swatch.best {
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 var(--viz-stroke) var(--viz-endpoint);
+	}
+	.swatch.optimum {
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 0;
+		background: var(--viz-endpoint);
+		transform: rotate(45deg);
 	}
 </style>
