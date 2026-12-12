@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from '#lib/components/atoms/Icon.svelte';
 	import GridView from '#lib/components/molecules/GridView.svelte';
+	import MapfView from '#lib/components/molecules/MapfView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
 	import { onDestroy } from 'svelte';
@@ -27,7 +28,7 @@
 		timer = setInterval(() => {
 			if (step >= last) stop();
 			else step++;
-		}, 140);
+		}, PACE[trace.scene.kind]);
 	}
 	const go = (to: number) => {
 		stop();
@@ -35,23 +36,27 @@
 	};
 	onDestroy(stop);
 
+	/** Milliseconds per frame: a search step is a glance, a time step a move to follow. */
+	const PACE = { grid: 140, plane: 140, mapf: 450 };
 	const KEY_LEGEND = $derived(
-		trace.scene.kind === 'grid'
-			? [
-					['open', 'open'],
-					['closed', 'closed'],
-					['current', 'expanding'],
-					['path', 'path'],
-					['wall', 'wall'],
-					['mud', 'costly cell']
-				]
-			: [
-					['tree', 'tree'],
-					['current', 'sample'],
-					['rewired', 'rewired edge'],
-					['path', 'best path'],
-					['wall', 'obstacle']
-				]
+		{
+			grid: [
+				['open', 'open'],
+				['closed', 'closed'],
+				['current', 'expanding'],
+				['path', 'path'],
+				['wall', 'wall'],
+				['mud', 'costly cell']
+			],
+			plane: [
+				['tree', 'tree'],
+				['current', 'sample'],
+				['rewired', 'rewired edge'],
+				['path', 'best path'],
+				['wall', 'obstacle']
+			],
+			mapf: [['wall', 'wall']]
+		}[trace.scene.kind]
 	);
 </script>
 
@@ -59,6 +64,8 @@
 	<div class="stage">
 		{#if trace.scene.kind === 'grid'}
 			<GridView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'mapf'}
+			<MapfView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -104,6 +111,8 @@
 <style>
 	.player {
 		display: grid;
+		/* Lets the slider shrink on a phone. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 		margin: 0;
 		padding: var(--space-4);

@@ -2,8 +2,9 @@
 // say what the algorithm knows at each step. The player draws all of them the same way:
 // open states, closed states, the state being expanded, and the path once there is one.
 //
-// Traces come from small re-implementations on fixed toy instances (src/lib/traces/*.ts).
-// Issue #1 is about taking them from the crates instead.
+// Grid and plane traces come from small re-implementations on fixed toy instances
+// (src/lib/traces/*.ts); issue #1 is about taking them from the crates instead. Multi-agent
+// plans already do: the crate itself computes them (src/lib/mapf/).
 
 /** A 4-connected grid; cells are numbered row-major, `y * width + x`. */
 export interface GridScene {
@@ -44,6 +45,22 @@ export interface PlaneFrame {
 	note: string;
 }
 
+/** A 4-connected grid with agents; cells are numbered as in GridScene. */
+export interface MapfScene {
+	kind: 'mapf';
+	width: number;
+	height: number;
+	walls: number[];
+	agents: { name: string; start: number; goal: number }[];
+}
+
+export interface MapfFrame {
+	/** The cell of each agent at this time step. */
+	at: number[];
+	note: string;
+}
+
 export type Trace =
 	| { scene: GridScene; frames: GridFrame[]; legend: string }
-	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string };
+	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string }
+	| { scene: MapfScene; frames: MapfFrame[]; legend: string };

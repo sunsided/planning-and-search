@@ -18,7 +18,8 @@
 </script>
 
 <ol class="papers">
-	{#each papers as p (p.title)}
+	<!-- Keyed by position: a conference paper and its journal version can share a title. -->
+	{#each papers as p, n (n)}
 		<li>
 			<span class="title">
 				{#if link(p)}<a href={link(p)} rel="external">

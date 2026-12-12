@@ -6,6 +6,9 @@
 import { check, findCycle, type Meta } from '#lib/algorithm-meta.js';
 import { parse, type Line } from '#lib/pseudo.js';
 import { ALGORITHMS, docsItem, type Algorithm } from '#lib/algorithms.js';
+import type { Demo } from '#lib/components/organisms/MapfRunner.svelte';
+import { MAPS, RUNS } from '#lib/mapf/runs.js';
+import { solve } from '#lib/mapf/solve.js';
 import { CRATES, categoryOf } from '#lib/registry.js';
 import { TRACES, type Trace } from '#lib/traces/index.js';
 
@@ -64,6 +67,8 @@ export interface AlgorithmPage {
 	builtUponBy: Relative[];
 	pseudocode: Line[] | null;
 	trace: Trace | null;
+	/** A solver to run in the page; null where the crate has no build for the browser. */
+	demo: Demo | null;
 	implementations: {
 		crate: string;
 		summary: string;
@@ -109,6 +114,7 @@ export function algorithmPage(slug: string): AlgorithmPage | null {
 		builtUponBy: builtUponBy.sort((x, y) => x.name.localeCompare(y.name)),
 		pseudocode: PSEUDO.get(slug) ?? null,
 		trace: meta?.trace ? TRACES[meta.trace]() : null,
+		demo: RUNS[slug] ? { run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) } : null,
 		implementations: impls.map((i) => ({
 			crate: i.crate,
 			summary: i.summary,

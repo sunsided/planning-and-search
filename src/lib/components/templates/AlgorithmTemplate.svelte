@@ -7,6 +7,7 @@
 	import Lineage, { type LineageItem } from '#lib/components/molecules/Lineage.svelte';
 	import PaperList from '#lib/components/molecules/PaperList.svelte';
 	import Pseudocode from '#lib/components/molecules/Pseudocode.svelte';
+	import MapfRunner from '#lib/components/organisms/MapfRunner.svelte';
 	import TracePlayer from '#lib/components/organisms/TracePlayer.svelte';
 	import type { AlgorithmPage } from '#lib/server/algorithms.js';
 
@@ -37,7 +38,9 @@
 			</p>{/if}
 		<p class="facts">
 			<Badge tone="accent">{a.kind}</Badge>
-			{#each a.implementations as i (i.crate)}<Badge><code>{i.crate}</code></Badge>{/each}
+			{#each new Set(a.implementations.map((i) => i.crate)) as crate (crate)}<Badge>
+					<code>{crate}</code>
+				</Badge>{/each}
 		</p>
 		{#if a.description}<p class="lead"><RichText text={a.description} /></p>{/if}
 	</header>
@@ -52,6 +55,13 @@
 		</section>
 	{/if}
 
+	{#if a.demo}
+		<section aria-labelledby="run">
+			<h2 id="run">Run it</h2>
+			{#key a.slug}<MapfRunner demo={a.demo} label="{a.name} on a small map" />{/key}
+		</section>
+	{/if}
+
 	{#if a.pseudocode}
 		<section aria-labelledby="pseudocode">
 			<h2 id="pseudocode">Pseudocode</h2>
@@ -62,7 +72,8 @@
 	<section aria-labelledby="implementations">
 		<h2 id="implementations">In the crates</h2>
 		<ul class="impls">
-			{#each a.implementations as i (i.crate)}
+			<!-- Keyed by position: a crate can implement an algorithm more than once. -->
+			{#each a.implementations as i, n (n)}
 				<li>
 					<a class="crate" href={crateHref(i.crate, a.slug)}><code>{i.crate}</code></a>
 					{#if i.feature}<Badge tone="accent">feature <code>{i.feature}</code></Badge>{/if}
@@ -100,6 +111,11 @@
 </article>
 
 <style>
+	/* Wide content scrolls in its own box instead of widening the page on a phone. */
+	.algorithm,
+	section {
+		grid-template-columns: minmax(0, 1fr);
+	}
 	.algorithm {
 		display: grid;
 		gap: var(--space-7);
