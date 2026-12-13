@@ -1,15 +1,17 @@
 <script lang="ts" module>
 	import type { ControlRun } from '#lib/evo/control.js';
 	import type { FrontRun } from '#lib/evo/fronts.js';
+	import type { GraphRun } from '#lib/evo/graphs.js';
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
 
-	/** What a page runs: an optimizer on a function, MPPI steering a robot, or a search for the
-	 * best compromises between two costs. */
+	/** What a page runs: an optimizer on a function, MPPI steering a robot, a search for the
+	 * best compromises between two costs, or the genetic algorithm on paths or tours. */
 	export type Demo = { slug: string; outcome: Outcome } & (
 		| { task: 'optimize'; run: Run }
 		| { task: 'drive'; run: ControlRun }
 		| { task: 'trade'; run: FrontRun }
+		| { task: 'route' | 'tour'; run: GraphRun }
 	);
 </script>
 
@@ -17,6 +19,7 @@
 	import RichText from '#lib/components/atoms/RichText.svelte';
 	import { LAYOUTS, program as driveProgram } from '#lib/evo/control.js';
 	import { FRONTS, program as tradeProgram } from '#lib/evo/fronts.js';
+	import { GRIDS, TOURS, pathProgram, tourProgram } from '#lib/evo/graphs.js';
 	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
 	import type { Request } from '#lib/evo/worker.js';
 	import { onDestroy } from 'svelte';
@@ -32,7 +35,7 @@
 
 	const id = $props.id();
 	const choices = $derived(
-		demo.task === 'drive' ? LAYOUTS : demo.task === 'trade' ? FRONTS : PROBLEMS
+		{ optimize: PROBLEMS, drive: LAYOUTS, trade: FRONTS, route: GRIDS, tour: TOURS }[demo.task]
 	);
 	let choice = $state(0);
 	let seed = $state(1);
@@ -51,11 +54,18 @@
 	);
 	const code = $derived.by(() => {
 		const s = valid ? seed : 1;
-		return demo.task === 'drive'
-			? driveProgram(demo.run, LAYOUTS[choice], s)
-			: demo.task === 'trade'
-				? tradeProgram(demo.run, FRONTS[choice], s)
-				: optimizeProgram(demo.run, PROBLEMS[choice], s);
+		switch (demo.task) {
+			case 'drive':
+				return driveProgram(demo.run, LAYOUTS[choice], s);
+			case 'trade':
+				return tradeProgram(demo.run, FRONTS[choice], s);
+			case 'route':
+				return pathProgram(demo.run, GRIDS[choice], s);
+			case 'tour':
+				return tourProgram(demo.run, TOURS[choice], s);
+			default:
+				return optimizeProgram(demo.run, PROBLEMS[choice], s);
+		}
 	});
 
 	function start() {
@@ -95,7 +105,13 @@
 		<div
 			class="choices"
 			role="group"
-			aria-label={demo.task === 'drive' ? 'Layouts' : 'Functions to minimize'}
+			aria-label={{
+				optimize: 'Functions to minimize',
+				drive: 'Layouts',
+				trade: 'Problems of two costs',
+				route: 'Grids',
+				tour: 'Sets of cities'
+			}[demo.task]}
 		>
 			{#each choices as c, i (c.name)}
 				<button type="button" aria-pressed={choice === i} onclick={() => pick(i)}>

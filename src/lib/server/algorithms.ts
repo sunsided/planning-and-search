@@ -10,7 +10,9 @@ import type { Demo as EvoDemo } from '#lib/components/organisms/EvoRunner.svelte
 import type { Demo as MapfDemo } from '#lib/components/organisms/MapfRunner.svelte';
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { drive } from '#lib/evo/drive.js';
+import { route, tour } from '#lib/evo/evolve.js';
 import { FRONTS, PARETO } from '#lib/evo/fronts.js';
+import { GRIDS, PATH, TOUR, TOURS } from '#lib/evo/graphs.js';
 import { trade } from '#lib/evo/pareto.js';
 import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
@@ -61,6 +63,37 @@ export interface Relative {
 	linked: boolean;
 }
 
+type Demo = ({ kind: 'mapf' } & MapfDemo) | ({ kind: 'evo' } & EvoDemo);
+
+/** What a page runs, in order, with the run each opens with. */
+function demos(slug: string): Demo[] {
+	const evo = (d: EvoDemo): Demo => ({ kind: 'evo', ...d });
+	const all: (Demo | false)[] = [
+		!!RUNS[slug] && { kind: 'mapf', run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) },
+		!!EVO_RUNS[slug] &&
+			evo({
+				task: 'optimize',
+				slug,
+				run: EVO_RUNS[slug],
+				outcome: optimize(EVO_RUNS[slug], PROBLEMS[0], 1)
+			}),
+		!!CONTROL[slug] &&
+			evo({
+				task: 'drive',
+				slug,
+				run: CONTROL[slug],
+				outcome: drive(CONTROL[slug], LAYOUTS[0], 1)
+			}),
+		!!PARETO[slug] &&
+			evo({ task: 'trade', slug, run: PARETO[slug], outcome: trade(PARETO[slug], FRONTS[0], 1) }),
+		slug === 'ga-path-planning' &&
+			evo({ task: 'route', slug, run: PATH, outcome: route(PATH, GRIDS[0], 1) }),
+		slug === 'genetic-algorithm' &&
+			evo({ task: 'tour', slug, run: TOUR, outcome: tour(TOUR, TOURS[0], 1) })
+	];
+	return all.filter((d) => d !== false);
+}
+
 export interface AlgorithmPage {
 	slug: string;
 	name: string;
@@ -74,8 +107,8 @@ export interface AlgorithmPage {
 	builtUponBy: Relative[];
 	pseudocode: Line[] | null;
 	trace: Trace | null;
-	/** A solver to run in the page; null where the crate has no build for the browser. */
-	demo: ({ kind: 'mapf' } & MapfDemo) | ({ kind: 'evo' } & EvoDemo) | null;
+	/** Solvers to run in the page; none where the crate has no build for the browser. */
+	demos: Demo[];
 	implementations: {
 		crate: string;
 		summary: string;
@@ -121,33 +154,7 @@ export function algorithmPage(slug: string): AlgorithmPage | null {
 		builtUponBy: builtUponBy.sort((x, y) => x.name.localeCompare(y.name)),
 		pseudocode: PSEUDO.get(slug) ?? null,
 		trace: meta?.trace ? TRACES[meta.trace]() : null,
-		demo: RUNS[slug]
-			? { kind: 'mapf', run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) }
-			: EVO_RUNS[slug]
-				? {
-						kind: 'evo',
-						task: 'optimize',
-						slug,
-						run: EVO_RUNS[slug],
-						outcome: optimize(EVO_RUNS[slug], PROBLEMS[0], 1)
-					}
-				: CONTROL[slug]
-					? {
-							kind: 'evo',
-							task: 'drive',
-							slug,
-							run: CONTROL[slug],
-							outcome: drive(CONTROL[slug], LAYOUTS[0], 1)
-						}
-					: PARETO[slug]
-						? {
-								kind: 'evo',
-								task: 'trade',
-								slug,
-								run: PARETO[slug],
-								outcome: trade(PARETO[slug], FRONTS[0], 1)
-							}
-						: null,
+		demos: demos(slug),
 		implementations: impls.map((i) => ({
 			crate: i.crate,
 			summary: i.summary,

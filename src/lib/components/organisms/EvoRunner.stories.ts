@@ -1,7 +1,8 @@
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { PARETO } from '#lib/evo/fronts.js';
+import { TOUR } from '#lib/evo/graphs.js';
 import { RUNS } from '#lib/evo/runs.js';
-import type { ControlFrame, ParetoFrame, PopulationFrame } from '#lib/traces/types.js';
+import type { ControlFrame, ParetoFrame, PopulationFrame, TourFrame } from '#lib/traces/types.js';
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import EvoRunner from './EvoRunner.svelte';
 
@@ -125,5 +126,35 @@ export const Nsga2: Story = {
 			}
 		},
 		label: 'NSGA-II trading off two costs'
+	}
+};
+
+const ring = Array.from({ length: 8 }, (_, i): [number, number] => [
+	Math.cos((i * Math.PI) / 4),
+	Math.sin((i * Math.PI) / 4)
+]);
+const orders: TourFrame[] = [
+	[0, 4, 1, 5, 2, 6, 3, 7],
+	[0, 1, 5, 4, 3, 2, 6, 7],
+	[0, 1, 2, 3, 4, 5, 6, 7]
+].map((order, k) => ({ order, note: `Generation ${k + 1}` }));
+
+/** The genetic algorithm on a made-up run around eight cities. A set of cities loads the real one. */
+export const Tour: Story = {
+	args: {
+		demo: {
+			task: 'tour',
+			slug: 'genetic-algorithm',
+			run: TOUR,
+			outcome: {
+				trace: {
+					scene: { kind: 'tour', cities: ring },
+					frames: orders,
+					legend: 'A made-up run around eight cities on a circle.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'Genetic Algorithm on tours of cities'
 	}
 };

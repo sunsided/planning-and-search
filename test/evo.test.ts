@@ -4,7 +4,9 @@ import * as evo from '@sunsided/evolutionary-planning';
 import { ALGORITHMS } from '../src/lib/algorithms.ts';
 import { CONTROL, LAYOUTS, SHIELD, program as driveProgram } from '../src/lib/evo/control.ts';
 import { drive } from '../src/lib/evo/drive.ts';
+import { route, tour } from '../src/lib/evo/evolve.ts';
 import { FRONTS, PARETO, program as tradeProgram } from '../src/lib/evo/fronts.ts';
+import { GRIDS, PATH, TOUR, TOURS, pathProgram, tourProgram } from '../src/lib/evo/graphs.ts';
 import { trade } from '../src/lib/evo/pareto.ts';
 import { PROBLEMS, RUNS, program } from '../src/lib/evo/runs.ts';
 import { solve } from '../src/lib/evo/solve.ts';
@@ -166,4 +168,54 @@ test('the multi-objective runs show what the hints promise', () => {
 		trade(PARETO['nsga-ii'], zdt3, 7),
 		'a seed repeats'
 	);
+});
+
+test('the genetic algorithm walks paths and tours with short traces that never get worse', () => {
+	const cases = [
+		...GRIDS.map((g) => ({
+			name: g.name,
+			run: () => route(PATH, g, 1),
+			code: pathProgram(PATH, g, 1)
+		})),
+		...TOURS.map((c) => ({
+			name: c.name,
+			run: () => tour(TOUR, c, 1),
+			code: tourProgram(TOUR, c, 1)
+		}))
+	];
+	for (const { name, run, code } of cases) {
+		const { trace, summary } = run();
+		assert.ok(trace.frames.length > 1 && trace.frames.length <= 80, `${name} frames`);
+		assert.ok(JSON.stringify(trace).length < 60_000, `${name} trace size`);
+		const costs = trace.frames.map((f) =>
+			Number(/best (?:cost|length) ([\d.,]+)/.exec(f.note)![1].replace(/,/g, ''))
+		);
+		assert.deepEqual(
+			costs,
+			[...costs].sort((x, y) => y - x),
+			`${name}: the best gets worse`
+		);
+		assert.match(summary, /^Best (path cost|tour length) [\d.]+ after [\d,]+ evaluations/, name);
+		execute(code);
+	}
+});
+
+test('the paths and tours show what the hints promise', () => {
+	for (const g of GRIDS) {
+		const [, got, shortest] = /cost (\d+) .* costs (\d+)/
+			.exec(route(PATH, g, 1).summary)!
+			.map(Number);
+		assert.ok(got >= shortest, `${g.name}: no path is shorter than the shortest`);
+	}
+	assert.match(
+		route(PATH, GRIDS[0], 1).summary,
+		/cost (\d+) .* costs \1\./,
+		'it finds the shortest path in the rooms'
+	);
+	assert.match(
+		tour(TOUR, TOURS[0], 1).summary,
+		/length ([\d.]+) .* shortest is \1\./,
+		'it goes around the circle'
+	);
+	assert.deepEqual(tour(TOUR, TOURS[1], 7), tour(TOUR, TOURS[1], 7), 'a seed repeats');
 });

@@ -6,6 +6,7 @@
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
 	import ParetoView from '#lib/components/molecules/ParetoView.svelte';
 	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
+	import TourView from '#lib/components/molecules/TourView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
 	import { onDestroy } from 'svelte';
 
@@ -40,7 +41,15 @@
 	onDestroy(stop);
 
 	/** Milliseconds per frame: a search step is a glance, a time step a move to follow. */
-	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220, control: 120, pareto: 220 };
+	const PACE = {
+		grid: 140,
+		plane: 140,
+		mapf: 450,
+		population: 220,
+		control: 120,
+		pareto: 220,
+		tour: 220
+	};
 	const KEY_LEGEND = $derived(
 		{
 			grid: [
@@ -75,6 +84,10 @@
 				['tried', 'candidate'],
 				['candidate', 'best compromise so far'],
 				['front', 'best possible front']
+			],
+			tour: [
+				['city', 'city'],
+				['plan', 'best tour so far']
 			]
 		}[trace.scene.kind]
 	);
@@ -92,6 +105,8 @@
 			<ControlView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'pareto'}
 			<ParetoView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'tour'}
+			<TourView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -127,7 +142,7 @@
 	<figcaption id="{id}-caption">
 		<span class="visually-hidden">{label}. </span>{trace.legend}
 		<span class="key">
-			{#each KEY_LEGEND as [cls, text] (cls)}
+			{#each trace.key ?? KEY_LEGEND as [cls, text] (cls)}
 				<span><i class="swatch {cls}"></i>{text}</span>
 			{/each}
 		</span>
@@ -276,6 +291,12 @@
 	.swatch.best {
 		border-radius: 50%;
 		box-shadow: inset 0 0 0 var(--viz-stroke) var(--viz-endpoint);
+	}
+	.swatch.city {
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 50%;
+		background: var(--viz-endpoint);
 	}
 	.swatch.optimum {
 		inline-size: 0.6em;

@@ -29,7 +29,7 @@ export const AStar: Story = {
 			builtUponBy: [],
 			pseudocode: aStar.listing,
 			trace: aStar.gridTrace,
-			demo: null,
+			demos: [],
 			implementations: [
 				{ crate: 'heuristic-search', summary: impl.summary, feature: null, items: impl.items }
 			]

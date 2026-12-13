@@ -143,15 +143,17 @@ export const RUNS: Record<string, Run> = {
 	)
 };
 
+/** Options as a JavaScript object literal, for the programs to copy. */
+export const literal = (o: object) =>
+	JSON.stringify(o)
+		.replace(/"(\w+)":/g, '$1: ')
+		.replace(/,(?=\S)/g, ', ')
+		.replace(/\{/g, '{ ')
+		.replace(/\}/g, ' }')
+		.replace(/"/g, "'");
+
 /** The program that does what the page does, to copy. */
 export function program({ optimizer, from, options }: Run, p: Problem, seed: number): string {
-	const literal = (o: object) =>
-		JSON.stringify(o)
-			.replace(/"(\w+)":/g, '$1: ')
-			.replace(/,(?=\S)/g, ', ')
-			.replace(/\{/g, '{ ')
-			.replace(/\}/g, ' }')
-			.replace(/"/g, "'");
 	const opts = { ...options, seed };
 	const box = `const box = { lower: [${p.lower.join(', ')}], upper: [${p.upper.join(', ')}] };\n`;
 	const [setup, call] = {

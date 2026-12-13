@@ -56,22 +56,26 @@
 		</section>
 	{/if}
 
-	{#if a.demo}
+	{#if a.demos.length}
 		<section aria-labelledby="run">
 			<h2 id="run">Run it</h2>
 			{#key a.slug}
-				{#if a.demo.kind === 'mapf'}
-					<MapfRunner demo={a.demo} label="{a.name} on a small map" />
-				{:else}
-					<EvoRunner
-						demo={a.demo}
-						label={a.demo.task === 'drive'
-							? `${a.name} steering a robot past obstacles`
-							: a.demo.task === 'trade'
-								? `${a.name} trading off two costs`
-								: `${a.name} on a function of two values`}
-					/>
-				{/if}
+				{#each a.demos as demo, i (i)}
+					{#if demo.kind === 'mapf'}
+						<MapfRunner {demo} label="{a.name} on a small map" />
+					{:else}
+						<EvoRunner
+							{demo}
+							label="{a.name} {{
+								optimize: 'on a function of two values',
+								drive: 'steering a robot past obstacles',
+								trade: 'trading off two costs',
+								route: 'on paths in a grid',
+								tour: 'on tours of cities'
+							}[demo.task]}"
+						/>
+					{/if}
+				{/each}
 			{/key}
 		</section>
 	{/if}

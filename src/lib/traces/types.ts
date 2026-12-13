@@ -119,10 +119,28 @@ export interface ParetoFrame {
 	note: string;
 }
 
-export type Trace =
-	| { scene: GridScene; frames: GridFrame[]; legend: string }
-	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string }
-	| { scene: MapfScene; frames: MapfFrame[]; legend: string }
-	| { scene: PopulationScene; frames: PopulationFrame[]; legend: string }
-	| { scene: ControlScene; frames: ControlFrame[]; legend: string }
-	| { scene: ParetoScene; frames: ParetoFrame[]; legend: string };
+/** Cities, and the tours between them. */
+export interface TourScene {
+	kind: 'tour';
+	cities: [number, number][];
+}
+
+export interface TourFrame {
+	/** The best tour so far, as the order of the cities. */
+	order: number[];
+	note: string;
+}
+
+export type Trace = (
+	| { scene: GridScene; frames: GridFrame[] }
+	| { scene: PlaneScene; frames: PlaneFrame[] }
+	| { scene: MapfScene; frames: MapfFrame[] }
+	| { scene: PopulationScene; frames: PopulationFrame[] }
+	| { scene: ControlScene; frames: ControlFrame[] }
+	| { scene: ParetoScene; frames: ParetoFrame[] }
+	| { scene: TourScene; frames: TourFrame[] }
+) & {
+	legend: string;
+	/** The swatches of the key, as class and text, where the kind's own do not fit. */
+	key?: [string, string][];
+};
