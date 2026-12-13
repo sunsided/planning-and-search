@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import * as hs from '@sunsided/heuristic-search';
 import crates from '../src/lib/data/crates.json' with { type: 'json' };
-import { AGENT, GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
+import { GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
 import { solve } from '../src/lib/search/solve.ts';
 
 const released = crates.find((c) => c.name === 'heuristic-search')!.algorithms;
@@ -104,7 +104,8 @@ test('the programs of the pages run and find what the page shows', () => {
 		assert.equal(Math.round(result!.solution!.cost * 100) / 100, costOf(summary), slug);
 		// The frames count the calls of successors; they show the search only while the
 		// package makes one call per expansion. An agent's frames show its moves instead.
-		if (!AGENT.has(run.call)) assert.equal(result!.stats.expanded, expansionsOf(summary), slug);
+		if (/expansion/.test(summary))
+			assert.equal(result!.stats.expanded, expansionsOf(summary), slug);
 	}
 });
 
@@ -121,6 +122,13 @@ test('the agents learn as their hints say', () => {
 	}
 	const best = costOf(solve(RUNS['a-star'], GRIDS[0]).summary);
 	assert.equal(costOf(solve(RUNS['lrta-star'], GRIDS[0]).summary), best, 'LRTA* settles on Mud');
+	for (const g of GRIDS) {
+		const s = solve(RUNS['real-time-d-star'], g).summary;
+		const unlimited = Number(/without a limit: cost ([\d.]+)/.exec(s)![1]);
+		assert.ok(costOf(s) >= unlimited, `Real-Time D* on ${g.name}`);
+	}
+	const rooms = solve(RUNS['real-time-d-star'], GRIDS[1]).summary;
+	assert.ok(costOf(rooms) > Number(/without a limit: cost ([\d.]+)/.exec(rooms)![1]));
 	const lhb = solve(RUNS['limited-horizon-bellman-update'], GRIDS[0]).summary;
 	assert.ok(done(lhb) && costOf(lhb) > best, 'LHB with GBFS stays on a costly path on Mud');
 });

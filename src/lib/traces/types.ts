@@ -27,6 +27,8 @@ export interface GridFrame {
 	closed: number[];
 	/** Cells expanded from the goal, by a search from both ends. */
 	backward?: number[];
+	/** Cells that became walls since the scene began. */
+	added?: number[];
 	current: number | null;
 	path: number[];
 	note: string;

@@ -11,6 +11,8 @@ import type { GridFrame, GridScene, Trace } from '../traces/types.ts';
 import {
 	AGENT,
 	BIDIRECTIONAL,
+	CLOSES_AT,
+	MOVES as MOST_MOVES,
 	LIMIT,
 	MUD,
 	NATIVE,
@@ -77,6 +79,7 @@ export function solve(run: SearchRun, grid: Grid): Outcome {
 	};
 	const step = (s: number, c: number) =>
 		s % width !== c % width && Math.floor(s / width) !== Math.floor(c / width) ? Math.SQRT2 : 1;
+	if (run.call === 'RealTimeDStar') return realTime(run, grid, neighbors, cost, distance);
 	if (AGENT.has(run.call)) return agent(run, grid, neighbors, cost, h);
 
 	const events: Event[] = [];
@@ -393,6 +396,96 @@ function agent(
 				['current', 'agent'],
 				['path', 'its way in this trial'],
 				['closed', 'learned estimate'],
+				['wall', 'wall'],
+				['mud', `mud, costs ${MUD}`]
+			]
+		},
+		summary
+	};
+}
+
+/**
+ * Real-Time D*: one agent that plans with a budget before each move, on a graph whose costs
+ * change; the cell `grid.closes` closes after CLOSES_AT moves. A frame is a move.
+ */
+function realTime(
+	run: SearchRun,
+	grid: Grid,
+	neighbors: (s: number) => number[],
+	cost: (s: number) => number,
+	distance: (a: number, b: number) => number
+): Outcome {
+	const width = grid.rows[0].length;
+	const cells = grid.rows.join('');
+	const start = cells.indexOf('S');
+	const goal = cells.indexOf('G');
+	const closes = grid.closes[1] * width + grid.closes[0];
+	const edges = [...cells].flatMap((c, s): [number, number, number][] =>
+		c === '#' ? [] : neighbors(s).map((t) => [s, t, cost(t)])
+	);
+	const graph = { type: 'edges' as const, vertexCount: cells.length, edges, directed: true };
+	const xy = (c: number) => `(${c % width}, ${Math.floor(c / width)})`;
+	/** The agent's way and what it knew at each move, with this budget per move. */
+	const travel = (expansions: number) => {
+		const agent = new hs.RealTimeDStar({ graph, goal, start, distance });
+		const moves: { at: number; status: string }[] = [];
+		for (let move = 0; move < MOST_MOVES; move++) {
+			if (move === CLOSES_AT) neighbors(closes).forEach((c) => agent.setCost(c, closes, Infinity));
+			const status = agent.step(expansions);
+			if (status === 'arrived' || status === 'waiting') break;
+			moves.push({ at: agent.position, status });
+		}
+		return { moves, trial: agent.intoTrial() };
+	};
+	const { moves, trial } = travel(run.options.expansions as number);
+	const unlimited = travel(LIMIT).trial;
+	const frames: GridFrame[] = [];
+	const frame = (k: number, note: string): GridFrame => ({
+		open: [],
+		closed: [],
+		current: k ? moves[k - 1].at : start,
+		path: [start, ...moves.slice(0, k).map((m) => m.at)],
+		...(k >= CLOSES_AT && { added: [closes] }),
+		note
+	});
+	frames.push(
+		frame(0, `The agent at the start. After ${times(CLOSES_AT, 'move')}, ${xy(closes)} closes.`)
+	);
+	moves.forEach((m, i) =>
+		frames.push(
+			frame(
+				i + 1,
+				`Move ${n(i + 1)}: ${xy(m.at)}; ${
+					m.status === 'informed'
+						? 'it knows a cheapest path'
+						: 'it does not know a cheapest path yet'
+				}${i + 1 === CLOSES_AT ? `. Now ${xy(closes)} closes` : ''}.`
+			)
+		)
+	);
+	const partial = moves.filter((m) => m.status === 'partial').length;
+	const summary = trial.solution
+		? `A path of cost ${n(trial.solution.cost)} in ${times(moves.length, 'move')}, ${n(partial)} of them before it knew a cheapest path. Planning without a limit: cost ${n(unlimited.solution?.cost ?? Infinity)}.`
+		: `The agent did not reach the goal (${trial.status}).`;
+	frames.push({ ...frame(moves.length, summary), current: goal });
+	return {
+		trace: {
+			scene: {
+				kind: 'grid',
+				width,
+				height: grid.rows.length,
+				walls: [...cells].flatMap((c, i) => (c === '#' ? [i] : [])),
+				costs: [...cells].flatMap((c, i): [number, number][] => (c === '~' ? [[i, MUD]] : [])),
+				start,
+				goal,
+				marks: [closes]
+			},
+			frames,
+			legend: `${grid.name}: ${width} by ${grid.rows.length} cells, four neighbors each; a step costs 1, into mud ${MUD}. The heuristic is the Manhattan distance.`,
+			key: [
+				['current', 'agent'],
+				['path', 'its way'],
+				['mark', `closes after ${times(CLOSES_AT, 'move')}`],
 				['wall', 'wall'],
 				['mud', `mud, costs ${MUD}`]
 			]

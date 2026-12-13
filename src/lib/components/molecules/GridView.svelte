@@ -51,7 +51,7 @@
 			height={CELL - 2}
 			rx="1"
 		/>{/each}
-	{#each scene.walls as i (i)}<rect
+	{#each [...scene.walls, ...(frame.added ?? [])] as i (i)}<rect
 			class="wall"
 			x={xy(i)[0]}
 			y={xy(i)[1]}

@@ -9,9 +9,14 @@ export interface Grid {
 	name: string;
 	/** `#` is a wall, `~` mud that costs MUD to enter, `S` the start and `G` the goal. */
 	rows: string[];
+	/** The cell, `[x, y]`, that closes under Real-Time D*'s agent after CLOSES_AT moves. */
+	closes: [number, number];
 }
 
 export const MUD = 4;
+export const CLOSES_AT = 3;
+/** The most moves of Real-Time D*'s agent. */
+export const MOVES = 1000;
 
 /** The first is the one a page opens with, unless a run names another. */
 export const GRIDS: Grid[] = [
@@ -26,7 +31,8 @@ export const GRIDS: Grid[] = [
 			'........~.......',
 			'................',
 			'................'
-		]
+		],
+		closes: [8, 0]
 	},
 	{
 		name: 'Rooms',
@@ -39,11 +45,13 @@ export const GRIDS: Grid[] = [
 			'####..######.###',
 			'................',
 			'................'
-		]
+		],
+		closes: [10, 3]
 	},
 	{
 		name: 'Small',
-		rows: ['............', '.....#......', '..S..#.G....', '.....#......', '............']
+		rows: ['............', '.....#......', '..S..#.G....', '.....#......', '............'],
+		closes: [5, 0]
 	}
 ];
 
@@ -84,7 +92,8 @@ export type Call =
 	| 'rtaStar'
 	| 'lssLrtaStar'
 	| 'rtaaStar'
-	| 'lhbGbfs';
+	| 'lhbGbfs'
+	| 'RealTimeDStar';
 
 export interface SearchRun {
 	call: Call;
@@ -341,6 +350,12 @@ export const RUNS: Record<string, SearchRun> = {
 		trials: 20,
 		hint: 'The same lookahead and moves as LSS-LRTA*, A* for 8 expansions, but a cheaper update: each expanded cell gets the f of the cell where A* stopped, less its own cost from the agent, with no second search. It learns less per move than LSS-LRTA*.'
 	},
+	'real-time-d-star': {
+		call: 'RealTimeDStar',
+		options: { expansions: 4 },
+		opens: 'Rooms',
+		hint: 'The agent plans with at most 4 expansions before each move, from the goal and around itself, and moves whether or not it knows a cheapest path yet. After 3 moves a cell on its way closes, and it plans around it, 4 expansions at a time. The summary compares an agent that plans without a limit.'
+	},
 	'limited-horizon-bellman-update': {
 		call: 'lhbGbfs',
 		options: { lookahead: 8 },
@@ -354,6 +369,7 @@ export const opening = (run: SearchRun) => GRIDS.find((g) => g.name === run.open
 
 /** The program that does what the page does, to copy. */
 export function program(run: SearchRun, grid: Grid): string {
+	if (run.call === 'RealTimeDStar') return realTimeProgram(run, grid);
 	if (AGENT.has(run.call)) return agentProgram(run, grid);
 	if (NATIVE.has(run.call))
 		return `// npm install @sunsided/heuristic-search
@@ -492,4 +508,42 @@ console.log(result);`
 	if (!result.solution || result.trial.updates === 0) break;
 }`
 }`;
+}
+
+/** The program of Real-Time D*: one agent, a planning budget per move, and a cell that closes. */
+function realTimeProgram(run: SearchRun, grid: Grid): string {
+	const [x, y] = grid.closes;
+	return `// npm install @sunsided/heuristic-search
+import { RealTimeDStar } from '@sunsided/heuristic-search';
+
+// '#' is a wall, '~' mud that costs ${MUD} to enter, S the start and G the goal.
+const rows = [
+${grid.rows.map((r) => `\t'${r}'`).join(',\n')}
+];
+const width = rows[0].length;
+const cells = rows.join('');
+const start = cells.indexOf('S');
+const goal = cells.indexOf('G');
+const cost = (s) => (cells[s] === '~' ? ${MUD} : 1);
+const distance = (a, b) =>
+	Math.abs((a % width) - (b % width)) + Math.abs(Math.floor(a / width) - Math.floor(b / width));
+// The cells next to s, right, down, left and up, that are on the grid and not walls.
+const neighbors = (s) =>
+	[[1, 0], [0, 1], [-1, 0], [0, -1]]
+		.map(([dx, dy]) => [(s % width) + dx, Math.floor(s / width) + dy])
+		.filter(([x, y]) => x >= 0 && x < width && y >= 0 && y < rows.length)
+		.map(([x, y]) => y * width + x)
+		.filter((n) => cells[n] !== '#');
+// Every step as an edge, so that its cost can change while the agent moves.
+const edges = [...cells].flatMap((c, s) => (c === '#' ? [] : neighbors(s).map((n) => [s, n, cost(n)])));
+const graph = { type: 'edges', vertexCount: cells.length, edges, directed: true };
+const closes = ${y} * width + ${x};
+const agent = new RealTimeDStar({ graph, goal, start, distance });
+for (let move = 0; move < ${MOVES}; move++) {
+	// After ${CLOSES_AT} moves, the cell (${x}, ${y}) closes: no step can enter it.
+	if (move === ${CLOSES_AT}) neighbors(closes).forEach((n) => agent.setCost(n, closes, Infinity));
+	const status = agent.step(${run.options.expansions});
+	if (status === 'arrived' || status === 'waiting') break;
+}
+console.log(agent.intoTrial());`;
 }
