@@ -1,7 +1,7 @@
 [
 	{
 		"name": "connector-routing",
-		"version": "0.1.2",
+		"version": "0.2.0",
 		"repo": "sunsided/connector-routing",
 		"description": "Connector routing for diagrams and schematics: many orthogonal connectors at once with bend, length and crossing costs, negotiated congestion, rip-up and reroute, and nudging",
 		"license": "MIT OR Apache-2.0",
@@ -386,7 +386,7 @@
 	},
 	{
 		"name": "mapf-search",
-		"version": "0.6.4",
+		"version": "0.6.5",
 		"repo": "sunsided/mapf-search",
 		"description": "Multi-agent pathfinding on grids and graphs: CBS with its improvements and independence detection, CBS-TA, FOCBS, ECBS, ICTS, PBS, PIBT, LaCAM, LaCAM*, PIBT*_T, CA*, WHCA*, ADPP, rendezvous coordination, M*, EPEA*, MAPF-LNS2 and multi-objective MO-CBS",
 		"license": "MIT OR Apache-2.0",

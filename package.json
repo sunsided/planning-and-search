@@ -25,7 +25,7 @@
 		"@storybook/addon-docs": "^10.6.8",
 		"@storybook/sveltekit": "^10.6.8",
 		"@sunsided/evolutionary-planning": "^0.1.6",
-		"@sunsided/mapf-search": "^0.6.4",
+		"@sunsided/mapf-search": "^0.6.5",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

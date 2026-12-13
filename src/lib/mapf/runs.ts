@@ -136,8 +136,8 @@ export function risk(rows: string[]): (from: number, to: number) => [number, num
 			[0, 1],
 			[0, -1]
 		].some(([dx, dy]) => rows[Math.floor(v / width) + dy]?.[(v % width) + dx] === '@');
-	// A wait costs in both: with a free one, MO-CBS of mapf-search 0.6.4 does not finish
-	// (sunsided/mapf-search#61).
+	// A wait costs in both: with a free one, MO-CBS of mapf-search 0.6.5 does not always finish
+	// (sunsided/mapf-search#64).
 	return (from, to) => [1, 1 + (from !== to && nearWall(to) ? 1 : 0)];
 }
 

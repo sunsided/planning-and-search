@@ -958,10 +958,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sunsided/mapf-search@npm:^0.6.4":
-  version: 0.6.4
-  resolution: "@sunsided/mapf-search@npm:0.6.4"
-  checksum: 10c0/8ee11bd0cb3629aa01781e7c9ec996ee9635fedaa6381c42947a3fe872cb68725241a0778c40c349ff428b6e78775707a498a8d0863f10756d4f858604ac3883
+"@sunsided/mapf-search@npm:^0.6.5":
+  version: 0.6.5
+  resolution: "@sunsided/mapf-search@npm:0.6.5"
+  checksum: 10c0/598a8aae7fd0eba5f9b93f29bd2a4168a93dccd23180c4c64faf1ac5a93b9615aaa46fbbd573120a62e8013a70a8944a8724a9eb0634efdc5cdc30ddff607d2d
   languageName: node
   linkType: hard
 
@@ -2062,7 +2062,7 @@ __metadata:
     "@storybook/addon-docs": "npm:^10.6.8"
     "@storybook/sveltekit": "npm:^10.6.8"
     "@sunsided/evolutionary-planning": "npm:^0.1.6"
-    "@sunsided/mapf-search": "npm:^0.6.4"
+    "@sunsided/mapf-search": "npm:^0.6.5"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.1.1"
     "@sveltejs/vite-plugin-svelte": "npm:^7.3.1"
