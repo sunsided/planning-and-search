@@ -951,10 +951,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sunsided/connector-routing@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "@sunsided/connector-routing@npm:0.2.0"
-  checksum: 10c0/f66eb829acd8040ae76a22148c4b5a7d8ce4b8b5fb08ae0c96f5fa796013deaf46334bab7efd86e98d865181427f7d8b0b03e1adf11cfff5a44265d6ec050b3a
+"@sunsided/connector-routing@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "@sunsided/connector-routing@npm:0.3.0"
+  checksum: 10c0/a28875a904289ff89e9fdc41a8db2696e310202d79a80e2271bd7f6b1efdb11c8428ee2bfaf5661c0b919dca770e405fa7c8244b36ef0cfab1ede900e461814e
   languageName: node
   linkType: hard
 
@@ -962,6 +962,13 @@ __metadata:
   version: 0.1.6
   resolution: "@sunsided/evolutionary-planning@npm:0.1.6"
   checksum: 10c0/49d753eeb7be2a1c8aa7e2eee58465ae6b5ed91a9dbcb53b6449bcd82dd0f4a663efd204121a2e519a6ef35448d8620ea2f4e3778df1b3bdca56ec0b334b87b9
+  languageName: node
+  linkType: hard
+
+"@sunsided/heuristic-search@npm:^0.5.0":
+  version: 0.5.0
+  resolution: "@sunsided/heuristic-search@npm:0.5.0"
+  checksum: 10c0/e248dd8768b76846205fb741b0e23566fdee0eebadd416eb8d7a0653f7946613db2b12cc4e4f50c8bf3356744b5d4609c6364793429ae8a01ff978616ee95190
   languageName: node
   linkType: hard
 
@@ -2068,8 +2075,9 @@ __metadata:
     "@fontsource/ibm-plex-mono": "npm:^5.3.0"
     "@storybook/addon-docs": "npm:^10.6.8"
     "@storybook/sveltekit": "npm:^10.6.8"
-    "@sunsided/connector-routing": "npm:^0.2.0"
+    "@sunsided/connector-routing": "npm:^0.3.0"
     "@sunsided/evolutionary-planning": "npm:^0.1.6"
+    "@sunsided/heuristic-search": "npm:^0.5.0"
     "@sunsided/mapf-search": "npm:^0.6.5"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.1.1"
