@@ -9,6 +9,7 @@
 import * as hs from '@sunsided/heuristic-search';
 import type { GridFrame, GridScene, Trace } from '../traces/types.ts';
 import {
+	AGENT,
 	BIDIRECTIONAL,
 	LIMIT,
 	MUD,
@@ -76,6 +77,7 @@ export function solve(run: SearchRun, grid: Grid): Outcome {
 	};
 	const step = (s: number, c: number) =>
 		s % width !== c % width && Math.floor(s / width) !== Math.floor(c / width) ? Math.SQRT2 : 1;
+	if (AGENT.has(run.call)) return agent(run, grid, neighbors, cost, h);
 
 	const events: Event[] = [];
 	const expand = (cell: number, backward: boolean) => {
@@ -279,6 +281,120 @@ function native(run: SearchRun, grid: Grid, start: number, goal: number): Outcom
 			key: [
 				['path', 'path'],
 				['wall', 'wall']
+			]
+		},
+		summary
+	};
+}
+
+/** As many frames as a reader steps through, over all the trials of an agent. */
+const MOVES = 100;
+
+/**
+ * Trials of a real-time agent, from the start with one table of estimates. A frame follows the
+ * agent on its way; the cells with a learned estimate are those learned before the trial, and a
+ * trial's last frame adds what it learned.
+ */
+function agent(
+	run: SearchRun,
+	grid: Grid,
+	neighbors: (s: number) => number[],
+	cost: (s: number) => number,
+	h: (s: number) => number
+): Outcome {
+	const width = grid.rows[0].length;
+	const cells = grid.rows.join('');
+	const start = cells.indexOf('S');
+	const goal = cells.indexOf('G');
+	const graph = {
+		type: 'implicit' as const,
+		successors: (s: number) => neighbors(s).map((c) => ({ state: c, cost: cost(c) }))
+	};
+	const table = new hs.LearnedHeuristic<number>({ heuristic: h });
+	const call = hs[run.call] as (
+		problem: unknown,
+		table: hs.LearnedHeuristic<number>,
+		options: unknown
+	) => hs.Trial<Path>;
+	const trials: { path: number[]; cost: number; updates: number; learned: number[] }[] = [];
+	let stopped = '';
+	try {
+		for (let t = 1; t <= (run.trials ?? 1); t++) {
+			const r = call({ graph, start, goal }, table, { maxExpansions: LIMIT, ...run.options });
+			if (!r.solution) {
+				stopped = r.status === 'limitReached' ? `the limit of ${n(LIMIT)} expansions` : r.status;
+				break;
+			}
+			const learned = table.entries().map(([c]) => c);
+			trials.push({ ...r.solution, path: r.solution.states, updates: r.trial.updates, learned });
+			if (r.trial.updates === 0) break;
+		}
+	} finally {
+		table.free();
+	}
+
+	const xy = (c: number) => `(${c % width}, ${Math.floor(c / width)})`;
+	const moves = trials.reduce((sum, t) => sum + t.path.length - 1, 0);
+	const stride = Math.max(1, Math.ceil(moves / MOVES));
+	const frames: GridFrame[] = [];
+	const frame = (closed: number[], path: number[], note: string): GridFrame => ({
+		open: [],
+		closed,
+		current: path.at(-1) ?? null,
+		path,
+		note
+	});
+	frames.push(
+		frame([], [start], 'The agent at the start, with the Manhattan distance as its estimates.')
+	);
+	trials.forEach((t, i) => {
+		const before = trials[i - 1]?.learned ?? [];
+		const last = t.path.length - 1;
+		for (let k = stride; k < last; k += stride)
+			frames.push(
+				frame(
+					before,
+					t.path.slice(0, k + 1),
+					`Trial ${i + 1}, move ${n(k)} of ${n(last)}: ${xy(t.path[k])}.`
+				)
+			);
+		frames.push(
+			frame(
+				t.learned,
+				t.path,
+				`Trial ${i + 1}: cost ${n(t.cost)} in ${times(last, 'move')}; ${
+					t.updates ? `${times(t.updates, 'estimate')} changed` : 'nothing more to learn'
+				}.`
+			)
+		);
+	});
+	const [first, final] = [trials[0], trials.at(-1)];
+	const summary = !final
+		? `The agent did not reach the goal: it stopped at ${stopped}.`
+		: trials.length === 1
+			? `One trial: cost ${n(final.cost)} in ${times(final.path.length - 1, 'move')}.`
+			: `The last of ${times(trials.length, 'trial')}: cost ${n(final.cost)}, ${
+					final.updates ? 'and the agent still learns' : 'with nothing more to learn'
+				}. The first cost ${n(first!.cost)}.${stopped ? ` Then it stopped at ${stopped}.` : ''}`;
+	return {
+		trace: {
+			scene: {
+				kind: 'grid',
+				width,
+				height: grid.rows.length,
+				walls: [...cells].flatMap((c, i) => (c === '#' ? [i] : [])),
+				costs: [...cells].flatMap((c, i): [number, number][] => (c === '~' ? [[i, MUD]] : [])),
+				start,
+				goal
+			},
+			frames,
+			legend: `${grid.name}: ${width} by ${grid.rows.length} cells, four neighbors each; a step costs 1, into mud ${MUD}. The agent starts with the Manhattan distance as its estimates.`,
+			key: [
+				['current', 'agent'],
+				['path', 'its way in this trial'],
+				['closed', 'learned estimate'],
+				['wall', 'wall'],
+				['mud', `mud, costs ${MUD}`]
 			]
 		},
 		summary

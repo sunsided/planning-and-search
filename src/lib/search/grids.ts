@@ -79,7 +79,12 @@ export type Call =
 	| 'mm'
 	| 'jps'
 	| 'thetaStar'
-	| 'lazyThetaStar';
+	| 'lazyThetaStar'
+	| 'lrtaStar'
+	| 'rtaStar'
+	| 'lssLrtaStar'
+	| 'rtaaStar'
+	| 'lhbGbfs';
 
 export interface SearchRun {
 	call: Call;
@@ -94,6 +99,8 @@ export interface SearchRun {
 	diagonal?: boolean;
 	/** The heuristic of ALT: exact costs to and from this many landmarks. */
 	landmarks?: number;
+	/** For an agent that learns: the most trials from the start, keeping what it learned. */
+	trials?: number;
 	/** What to look for; inline rich text. */
 	hint: string;
 	/** The name of the grid the page opens with. Default: the first. */
@@ -105,6 +112,8 @@ export interface SearchRun {
  * page could watch, so the page shows their path and their counts.
  */
 export const NATIVE = new Set<Call>(['jps', 'thetaStar', 'lazyThetaStar']);
+/** The real-time searches: an agent that moves while it plans, and learns a table of estimates. */
+export const AGENT = new Set<Call>(['lrtaStar', 'rtaStar', 'lssLrtaStar', 'rtaaStar', 'lhbGbfs']);
 
 /** The searches from both ends: the graph needs `predecessors`. */
 export const BIDIRECTIONAL = new Set<Call>([
@@ -307,6 +316,36 @@ export const RUNS: Record<string, SearchRun> = {
 		options: {},
 		opens: 'Rooms',
 		hint: 'Theta* that assumes the line of sight to the parent of the parent, and checks it only when it expands a cell. It checks fewer lines than Theta*, and its path can be a little longer.'
+	},
+	'lrta-star': {
+		call: 'lrtaStar',
+		options: {},
+		trials: 20,
+		hint: 'The agent looks only at the cells next to it. It raises the estimate of its cell to the cheapest step plus estimate it sees, and takes that step. Trial after trial from the start, it keeps what it learned, and its paths settle on a cheapest one; that can take many trials.'
+	},
+	'rta-star': {
+		call: 'rtaStar',
+		options: {},
+		trials: 1,
+		hint: 'Like LRTA*, the agent looks only at the cells next to it, but the cell it leaves learns the second-best value: the cost of coming back to try the best other way. So it does not go back and forth within a trial. These values can overestimate and need not help a later trial, so the page runs one.'
+	},
+	'lss-lrta-star': {
+		call: 'lssLrtaStar',
+		options: { lookahead: 8 },
+		trials: 20,
+		hint: "Before it moves, the agent runs A* for 8 expansions; Dijkstra's algorithm, backwards from the cells A* left open, then gives every expanded cell its cheapest cost to them. The agent moves to the best open cell and plans again. It needs far fewer trials than LRTA* until there is nothing more to learn."
+	},
+	'rtaa-star': {
+		call: 'rtaaStar',
+		options: { lookahead: 8 },
+		trials: 20,
+		hint: 'The same lookahead and moves as LSS-LRTA*, A* for 8 expansions, but a cheaper update: each expanded cell gets the f of the cell where A* stopped, less its own cost from the agent, with no second search. It learns less per move than LSS-LRTA*.'
+	},
+	'limited-horizon-bellman-update': {
+		call: 'lhbGbfs',
+		options: { lookahead: 8 },
+		trials: 20,
+		hint: "Each move, greedy best-first search expands 8 cells from the agent, and one backward run of Dijkstra's algorithm gives every expanded cell its cheapest cost to a leaf plus the leaf's value. Greedy search reaches deeper, but a trial that learns nothing more need not be the cheapest: on Mud it stays on a costly path."
 	}
 };
 
@@ -315,6 +354,7 @@ export const opening = (run: SearchRun) => GRIDS.find((g) => g.name === run.open
 
 /** The program that does what the page does, to copy. */
 export function program(run: SearchRun, grid: Grid): string {
+	if (AGENT.has(run.call)) return agentProgram(run, grid);
 	if (NATIVE.has(run.call))
 		return `// npm install @sunsided/heuristic-search
 import { ${run.call} } from '@sunsided/heuristic-search';
@@ -408,4 +448,48 @@ const landmarks = new Landmarks({ graph, start, count: ${run.landmarks} });
 		: ''
 }const result = ${run.call}({ ${problem} }, ${options});
 console.log(result);`;
+}
+
+/** The program of a real-time agent: trials from the start with one table of estimates. */
+function agentProgram(run: SearchRun, grid: Grid): string {
+	const options = literal({ maxExpansions: LIMIT, ...run.options });
+	const trial = `const result = ${run.call}({ graph, start, goal }, table, ${options});`;
+	return `// npm install @sunsided/heuristic-search
+import { LearnedHeuristic, ${run.call} } from '@sunsided/heuristic-search';
+
+// '#' is a wall, '~' mud that costs ${MUD} to enter, S the start and G the goal.
+const rows = [
+${grid.rows.map((r) => `\t'${r}'`).join(',\n')}
+];
+const width = rows[0].length;
+const cells = rows.join('');
+const start = cells.indexOf('S');
+const goal = cells.indexOf('G');
+const cost = (s) => (cells[s] === '~' ? ${MUD} : 1);
+const h = (s) =>
+	Math.abs((s % width) - (goal % width)) + Math.abs(Math.floor(s / width) - Math.floor(goal / width));
+// The cells next to s, right, down, left and up, that are on the grid and not walls.
+const neighbors = (s) =>
+	[[1, 0], [0, 1], [-1, 0], [0, -1]]
+		.map(([dx, dy]) => [(s % width) + dx, Math.floor(s / width) + dy])
+		.filter(([x, y]) => x >= 0 && x < width && y >= 0 && y < rows.length)
+		.map(([x, y]) => y * width + x)
+		.filter((n) => cells[n] !== '#');
+const graph = {
+	type: 'implicit',
+	successors: (s) => neighbors(s).map((n) => ({ state: n, cost: cost(n) }))
+};
+// The estimates the agent learns, from the Manhattan distance on.
+const table = new LearnedHeuristic({ heuristic: h });
+${
+	run.trials === 1
+		? `${trial}
+console.log(result);`
+		: `for (let trial = 1; trial <= ${run.trials}; trial++) {
+	${trial}
+	console.log(result);
+	// Nothing changed: the agent has nothing more to learn from this start.
+	if (!result.solution || result.trial.updates === 0) break;
+}`
+}`;
 }

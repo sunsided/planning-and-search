@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import * as hs from '@sunsided/heuristic-search';
 import crates from '../src/lib/data/crates.json' with { type: 'json' };
-import { GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
+import { AGENT, GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
 import { solve } from '../src/lib/search/solve.ts';
 
 const released = crates.find((c) => c.name === 'heuristic-search')!.algorithms;
@@ -17,7 +17,7 @@ test('every run belongs to a released heuristic-search algorithm and stays small
 			const { trace, summary } = solve(run, g);
 			assert.equal(trace.scene.kind, 'grid');
 			assert.ok(
-				trace.frames.length > 1 && trace.frames.length <= 102,
+				trace.frames.length > 1 && trace.frames.length <= 125,
 				`${slug} on ${g.name} frames`
 			);
 			assert.ok(JSON.stringify(trace).length < 40_000, `${slug} on ${g.name} trace size`);
@@ -25,7 +25,7 @@ test('every run belongs to a released heuristic-search algorithm and stays small
 		}
 		assert.match(
 			solve(run, opening(run)).summary,
-			/^A path/,
+			/^(A path|One trial|The last of)/,
 			`${slug} finds a path where it opens`
 		);
 	}
@@ -103,7 +103,24 @@ test('the programs of the pages run and find what the page shows', () => {
 		// The summary rounds to hundredths.
 		assert.equal(Math.round(result!.solution!.cost * 100) / 100, costOf(summary), slug);
 		// The frames count the calls of successors; they show the search only while the
-		// package makes one call per expansion.
-		assert.equal(result!.stats.expanded, expansionsOf(summary), slug);
+		// package makes one call per expansion. An agent's frames show its moves instead.
+		if (!AGENT.has(run.call)) assert.equal(result!.stats.expanded, expansionsOf(summary), slug);
 	}
+});
+
+test('the agents learn as their hints say', () => {
+	const trials = (summary: string) => Number(/of (\d+) trials/.exec(summary)?.[1] ?? 1);
+	const done = (summary: string) => summary.includes('nothing more to learn');
+	for (const g of GRIDS) {
+		const run = (slug: string) => solve(RUNS[slug], g).summary;
+		const lss = run('lss-lrta-star');
+		const lrta = run('lrta-star');
+		assert.ok(done(lss), `LSS-LRTA* on ${g.name} learns all`);
+		assert.ok(trials(lss) < trials(lrta), `LSS-LRTA* on ${g.name} needs fewer trials`);
+		assert.match(run('rta-star'), /^One trial/);
+	}
+	const best = costOf(solve(RUNS['a-star'], GRIDS[0]).summary);
+	assert.equal(costOf(solve(RUNS['lrta-star'], GRIDS[0]).summary), best, 'LRTA* settles on Mud');
+	const lhb = solve(RUNS['limited-horizon-bellman-update'], GRIDS[0]).summary;
+	assert.ok(done(lhb) && costOf(lhb) > best, 'LHB with GBFS stays on a costly path on Mud');
 });
