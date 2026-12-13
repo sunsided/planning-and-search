@@ -4,6 +4,7 @@
 	import MapfView from '#lib/components/molecules/MapfView.svelte';
 	import ControlView from '#lib/components/molecules/ControlView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
+	import ParetoView from '#lib/components/molecules/ParetoView.svelte';
 	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
 	import { onDestroy } from 'svelte';
@@ -39,7 +40,7 @@
 	onDestroy(stop);
 
 	/** Milliseconds per frame: a search step is a glance, a time step a move to follow. */
-	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220, control: 120 };
+	const PACE = { grid: 140, plane: 140, mapf: 450, population: 220, control: 120, pareto: 220 };
 	const KEY_LEGEND = $derived(
 		{
 			grid: [
@@ -69,6 +70,11 @@
 				['plan', 'plan'],
 				['path', 'path driven'],
 				['wall', 'obstacle']
+			],
+			pareto: [
+				['tried', 'candidate'],
+				['candidate', 'best compromise so far'],
+				['front', 'best possible front']
 			]
 		}[trace.scene.kind]
 	);
@@ -84,6 +90,8 @@
 			<PopulationView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'control'}
 			<ControlView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'pareto'}
+			<ParetoView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -253,6 +261,17 @@
 		block-size: 0.6em;
 		border-radius: 50%;
 		background: var(--viz-current);
+	}
+	.swatch.tried {
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 50%;
+		background: var(--viz-tree);
+	}
+	.swatch.front {
+		block-size: var(--viz-stroke);
+		border-radius: 0;
+		background: var(--viz-endpoint);
 	}
 	.swatch.best {
 		border-radius: 50%;

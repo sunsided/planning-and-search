@@ -1,6 +1,7 @@
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
+import { PARETO } from '#lib/evo/fronts.js';
 import { RUNS } from '#lib/evo/runs.js';
-import type { ControlFrame, PopulationFrame } from '#lib/traces/types.js';
+import type { ControlFrame, ParetoFrame, PopulationFrame } from '#lib/traces/types.js';
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import EvoRunner from './EvoRunner.svelte';
 
@@ -91,5 +92,38 @@ export const Mppi: Story = {
 			}
 		},
 		label: 'MPPI steering a robot past obstacles'
+	}
+};
+
+const convex = (a: number): [number, number] => [a, 1 - Math.sqrt(a)];
+const spread = [0, 0.1, 0.25, 0.45, 0.7, 1];
+const fronts: ParetoFrame[] = [1.6, 0.8, 0.3, 0].map((gap, k) => ({
+	points: spread.map((a) => [a, 1 - Math.sqrt(a) + gap + 0.1 * ((a * 7) % 1)]),
+	front: spread.map((a) => [a, 1 - Math.sqrt(a) + gap]),
+	note: `Generation ${k + 1}`
+}));
+
+/** NSGA-II on a made-up run towards a convex front. A problem loads the real algorithm. */
+export const Nsga2: Story = {
+	args: {
+		demo: {
+			task: 'trade',
+			slug: 'nsga-ii',
+			run: PARETO['nsga-ii'],
+			outcome: {
+				trace: {
+					scene: {
+						kind: 'pareto',
+						lower: [0, 0],
+						upper: [1, 2],
+						ideal: [Array.from({ length: 21 }, (_, i) => convex(i / 20))]
+					},
+					frames: fronts,
+					legend: 'A made-up run towards a convex front.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'NSGA-II trading off two costs'
 	}
 };

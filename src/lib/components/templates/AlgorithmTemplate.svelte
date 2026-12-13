@@ -67,7 +67,9 @@
 						demo={a.demo}
 						label={a.demo.task === 'drive'
 							? `${a.name} steering a robot past obstacles`
-							: `${a.name} on a function of two values`}
+							: a.demo.task === 'trade'
+								? `${a.name} trading off two costs`
+								: `${a.name} on a function of two values`}
 					/>
 				{/if}
 			{/key}

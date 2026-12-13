@@ -4,8 +4,11 @@ import * as evo from '@sunsided/evolutionary-planning';
 import { ALGORITHMS } from '../src/lib/algorithms.ts';
 import { CONTROL, LAYOUTS, SHIELD, program as driveProgram } from '../src/lib/evo/control.ts';
 import { drive } from '../src/lib/evo/drive.ts';
+import { FRONTS, PARETO, program as tradeProgram } from '../src/lib/evo/fronts.ts';
+import { trade } from '../src/lib/evo/pareto.ts';
 import { PROBLEMS, RUNS, program } from '../src/lib/evo/runs.ts';
 import { solve } from '../src/lib/evo/solve.ts';
+import type { ParetoFrame } from '../src/lib/traces/types.ts';
 
 test('every run belongs to an evolutionary-planning algorithm and opens with a short trace', () => {
 	for (const [slug, run] of Object.entries(RUNS)) {
@@ -115,4 +118,52 @@ test('the robot shows what the MPPI hints promise', () => {
 			on('shield-mppi', layout).closest >= SHIELD.margin - 0.01,
 			'Shield-MPPI keeps its margin'
 		);
+});
+
+test('every multi-objective run belongs to an evolutionary-planning algorithm and nears the front', () => {
+	for (const [slug, run] of Object.entries(PARETO)) {
+		const a = ALGORITHMS.find((x) => x.slug === slug);
+		assert.ok(
+			a?.implementations.some((i) => i.crate === 'evolutionary-planning'),
+			slug
+		);
+		for (const p of FRONTS) {
+			const { trace, summary } = trade(run, p, 1);
+			assert.ok(trace.scene.kind === 'pareto', slug);
+			assert.ok(trace.frames.length > 1 && trace.frames.length <= 80, `${slug} frames`);
+			assert.ok(JSON.stringify(trace).length < 100_000, `${slug} trace size`);
+			const volumes = trace.frames.map((f) => Number(/hypervolume ([\d.]+)/.exec(f.note)![1]));
+			assert.deepEqual(
+				volumes,
+				[...volumes].sort((x, y) => x - y),
+				`${slug} on ${p.name}: hypervolume falls`
+			);
+			const [, got, most] =
+				/hypervolume of ([\d.]+), of at most ([\d.]+), after [\d,]+ evaluations; it stopped /
+					.exec(summary)!
+					.map(Number);
+			assert.ok(got > 0.85 * most && got <= most, `${slug} on ${p.name}: ${summary}`);
+			execute(tradeProgram(run, p, 1));
+		}
+	}
+});
+
+test('the multi-objective runs show what the hints promise', () => {
+	const [zdt1, , zdt3] = FRONTS;
+	const { trace } = trade(PARETO['nsga-ii'], zdt1, 1);
+	const ends = (trace.frames.at(-1) as ParetoFrame).front.map(([a]) => a);
+	assert.ok(
+		Math.min(...ends) < 0.05 && Math.max(...ends) > 0.95,
+		'NSGA-II spreads along the front'
+	);
+	const volume = (slug: string) =>
+		Number(/hypervolume of ([\d.]+)/.exec(trade(PARETO[slug], zdt1, 1).summary)![1]);
+	assert.ok(Math.abs(volume('nsga-iii') - volume('nsga-ii')) < 0.02, 'NSGA-III moves like NSGA-II');
+	const held = Number(/holds (\d+) compromises/.exec(trade(PARETO['moea-d'], zdt3, 1).summary)![1]);
+	assert.ok(held < 50, 'weights that point into a gap of ZDT3 share a point');
+	assert.deepEqual(
+		trade(PARETO['nsga-ii'], zdt3, 7),
+		trade(PARETO['nsga-ii'], zdt3, 7),
+		'a seed repeats'
+	);
 });

@@ -1,17 +1,22 @@
 <script lang="ts" module>
 	import type { ControlRun } from '#lib/evo/control.js';
+	import type { FrontRun } from '#lib/evo/fronts.js';
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
 
-	/** What a page runs: an optimizer on a function, or MPPI steering a robot. */
+	/** What a page runs: an optimizer on a function, MPPI steering a robot, or a search for the
+	 * best compromises between two costs. */
 	export type Demo = { slug: string; outcome: Outcome } & (
-		{ task: 'optimize'; run: Run } | { task: 'drive'; run: ControlRun }
+		| { task: 'optimize'; run: Run }
+		| { task: 'drive'; run: ControlRun }
+		| { task: 'trade'; run: FrontRun }
 	);
 </script>
 
 <script lang="ts">
 	import RichText from '#lib/components/atoms/RichText.svelte';
 	import { LAYOUTS, program as driveProgram } from '#lib/evo/control.js';
+	import { FRONTS, program as tradeProgram } from '#lib/evo/fronts.js';
 	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
 	import type { Request } from '#lib/evo/worker.js';
 	import { onDestroy } from 'svelte';
@@ -26,7 +31,9 @@
 	let { demo, label }: { demo: Demo; label: string } = $props();
 
 	const id = $props.id();
-	const choices = $derived(demo.task === 'drive' ? LAYOUTS : PROBLEMS);
+	const choices = $derived(
+		demo.task === 'drive' ? LAYOUTS : demo.task === 'trade' ? FRONTS : PROBLEMS
+	);
 	let choice = $state(0);
 	let seed = $state(1);
 	let outcome: Outcome = $derived(demo.outcome);
@@ -46,7 +53,9 @@
 		const s = valid ? seed : 1;
 		return demo.task === 'drive'
 			? driveProgram(demo.run, LAYOUTS[choice], s)
-			: optimizeProgram(demo.run, PROBLEMS[choice], s);
+			: demo.task === 'trade'
+				? tradeProgram(demo.run, FRONTS[choice], s)
+				: optimizeProgram(demo.run, PROBLEMS[choice], s);
 	});
 
 	function start() {

@@ -10,6 +10,8 @@ import type { Demo as EvoDemo } from '#lib/components/organisms/EvoRunner.svelte
 import type { Demo as MapfDemo } from '#lib/components/organisms/MapfRunner.svelte';
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { drive } from '#lib/evo/drive.js';
+import { FRONTS, PARETO } from '#lib/evo/fronts.js';
+import { trade } from '#lib/evo/pareto.js';
 import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
 import { MAPS, RUNS } from '#lib/mapf/runs.js';
@@ -137,7 +139,15 @@ export function algorithmPage(slug: string): AlgorithmPage | null {
 							run: CONTROL[slug],
 							outcome: drive(CONTROL[slug], LAYOUTS[0], 1)
 						}
-					: null,
+					: PARETO[slug]
+						? {
+								kind: 'evo',
+								task: 'trade',
+								slug,
+								run: PARETO[slug],
+								outcome: trade(PARETO[slug], FRONTS[0], 1)
+							}
+						: null,
 		implementations: impls.map((i) => ({
 			crate: i.crate,
 			summary: i.summary,

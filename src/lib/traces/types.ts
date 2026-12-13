@@ -102,9 +102,27 @@ export interface ControlFrame {
 	note: string;
 }
 
+/** Two costs of a problem, as a plane, with the best compromises there are. */
+export interface ParetoScene {
+	kind: 'pareto';
+	lower: [number, number];
+	upper: [number, number];
+	/** The true front, in pieces where it has gaps. */
+	ideal: [number, number][][];
+}
+
+export interface ParetoFrame {
+	/** The costs of the candidates evaluated since the frame before. */
+	points: [number, number][];
+	/** The best compromises among all candidates so far. */
+	front: [number, number][];
+	note: string;
+}
+
 export type Trace =
 	| { scene: GridScene; frames: GridFrame[]; legend: string }
 	| { scene: PlaneScene; frames: PlaneFrame[]; legend: string }
 	| { scene: MapfScene; frames: MapfFrame[]; legend: string }
 	| { scene: PopulationScene; frames: PopulationFrame[]; legend: string }
-	| { scene: ControlScene; frames: ControlFrame[]; legend: string };
+	| { scene: ControlScene; frames: ControlFrame[]; legend: string }
+	| { scene: ParetoScene; frames: ParetoFrame[]; legend: string };
