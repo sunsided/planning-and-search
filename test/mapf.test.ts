@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { firstConflict } from '@sunsided/mapf-search';
+import * as mapf from '@sunsided/mapf-search';
 import { ALGORITHMS } from '../src/lib/algorithms.ts';
 import { parseMap } from '../src/lib/mapf/map.ts';
-import { MAPS, RUNS } from '../src/lib/mapf/runs.ts';
+import { MAPS, RUNS, opening, program } from '../src/lib/mapf/runs.ts';
 import { solve } from '../src/lib/mapf/solve.ts';
 
 test('a text map gives the walls, the agents in order, and goals that default to the start', () => {
@@ -28,18 +28,31 @@ test('a text map gives the walls, the agents in order, and goals that default to
 });
 
 test('every run belongs to a mapf-search algorithm and opens with a plan free of conflicts', () => {
-	const goals = parseMap(MAPS[0].text).scene.agents.map((a) => a.goal);
 	for (const [slug, run] of Object.entries(RUNS)) {
 		const a = ALGORITHMS.find((x) => x.slug === slug);
 		assert.ok(
 			a?.implementations.some((i) => i.crate === 'mapf-search'),
 			slug
 		);
-		const { trace } = solve(run, MAPS[0].text);
+		const { trace } = solve(run, opening(run).text);
 		assert.ok(trace?.scene.kind === 'mapf', `${slug} finds no plan`);
+		const goals = trace.scene.agents.map((a) => a.goal);
 		const at = trace.frames.map((f) => ('at' in f ? f.at : []));
 		assert.deepEqual(at.at(-1), goals, slug);
-		assert.equal(firstConflict(goals.map((_, i) => at.map((p) => p[i]))), undefined, slug);
+		const conflict = mapf.firstConflict(goals.map((_, i) => at.map((p) => p[i])));
+		// Space-time A* plans each agent on its own: its paths are meant to collide.
+		if (run.shape === 'alone') assert.ok(conflict, slug);
+		else assert.equal(conflict, undefined, slug);
+	}
+});
+
+test('the programs of the pages run', () => {
+	for (const run of Object.values(RUNS)) {
+		const body = program(run, opening(run).text).replace(
+			/^import \{([^}]+)\} from .*$/m,
+			'const {$1} = lib;'
+		);
+		new Function('lib', 'console', body)(mapf, { log() {} });
 	}
 });
 
@@ -51,4 +64,13 @@ test('the maps show what the hints promise', () => {
 	assert.match(on('lacam', 'No solution').summary, /no plan exists/);
 	const cost = (slug: string) => Number(/costs (\d+)/.exec(on(slug, 'One door').summary)![1]);
 	assert.ok(cost('lacam-star') <= cost('lacam'));
+	assert.match(on('space-time-a-star', 'One door').summary, /collide 4 times/);
+	assert.ok(cost('cbs-ta') < cost('cbs'), 'CBS-TA swaps goals for a cheaper plan');
+	assert.ok(on('cbs-ta', 'No solution').trace, 'swapping goals solves the map without a solution');
+	const b = on('focbs', 'Make way').trace!;
+	assert.ok(b.scene.kind === 'mapf');
+	assert.notEqual(b.scene.agents[1].goal, b.scene.agents[1].start, 'b stays in the niche');
+	assert.match(on('mo-cbs', 'Along a wall').summary, /2 plans that no other beats/);
+	assert.ok(cost('rendezvous') > cost('cbs'), 'agents that must talk move as a group');
+	assert.equal(on('pibt-star-t', 'Ring').trace, null);
 });

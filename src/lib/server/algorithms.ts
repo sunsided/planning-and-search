@@ -16,7 +16,7 @@ import { GRIDS, PATH, TOUR, TOURS } from '#lib/evo/graphs.js';
 import { trade } from '#lib/evo/pareto.js';
 import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
-import { MAPS, RUNS } from '#lib/mapf/runs.js';
+import { RUNS, opening } from '#lib/mapf/runs.js';
 import { solve } from '#lib/mapf/solve.js';
 import { CRATES, categoryOf } from '#lib/registry.js';
 import { TRACES, type Trace } from '#lib/traces/index.js';
@@ -69,7 +69,11 @@ type Demo = ({ kind: 'mapf' } & MapfDemo) | ({ kind: 'evo' } & EvoDemo);
 function demos(slug: string): Demo[] {
 	const evo = (d: EvoDemo): Demo => ({ kind: 'evo', ...d });
 	const all: (Demo | false)[] = [
-		!!RUNS[slug] && { kind: 'mapf', run: RUNS[slug], outcome: solve(RUNS[slug], MAPS[0].text) },
+		!!RUNS[slug] && {
+			kind: 'mapf',
+			run: RUNS[slug],
+			outcome: solve(RUNS[slug], opening(RUNS[slug]).text)
+		},
 		!!EVO_RUNS[slug] &&
 			evo({
 				task: 'optimize',

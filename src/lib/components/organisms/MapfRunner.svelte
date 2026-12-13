@@ -4,7 +4,7 @@
 
 	export interface Demo {
 		run: Run;
-		/** The solver's result on the first map, from the build. */
+		/** The solver's result on the map the page opens with, from the build. */
 		outcome: Outcome;
 	}
 </script>
@@ -12,7 +12,7 @@
 <script lang="ts">
 	import RichText from '#lib/components/atoms/RichText.svelte';
 	import { parseMap, still } from '#lib/mapf/map.js';
-	import { MAPS, program } from '#lib/mapf/runs.js';
+	import { MAPS, opening, program } from '#lib/mapf/runs.js';
 	import { onDestroy } from 'svelte';
 	import TracePlayer from './TracePlayer.svelte';
 
@@ -23,7 +23,9 @@
 	let { demo, label }: { demo: Demo; label: string } = $props();
 
 	const id = $props.id();
-	let text = $state(MAPS[0].text);
+	// The page is keyed on the algorithm, so the map it opens with only matters once.
+	// svelte-ignore state_referenced_locally
+	let text = $state(opening(demo.run).text);
 	/** The result for `text`; null once the map has changed. */
 	let outcome: Outcome | null = $derived(demo.outcome);
 	let failure = $state('');
@@ -93,7 +95,14 @@
 			oninput={(e) => edit(e.currentTarget.value)}></textarea>
 		<p id="{id}-help" class="help">
 			<code>.</code> is free and <code>@</code> a wall. Agent <code>a</code> starts at its small
-			letter and goes to <code>A</code>, or back to its start if there is no <code>A</code>.
+			letter and goes to
+			{#if demo.run.shape === 'tasks'}
+				one of the capital letters, or back to its start if there is no <code>A</code>.
+			{:else if demo.run.shape === 'unassigned'}
+				<code>A</code>; without an <code>A</code> it ends wherever it made way.
+			{:else}
+				<code>A</code>, or back to its start if there is no <code>A</code>.
+			{/if}
 		</p>
 		<button
 			type="button"
