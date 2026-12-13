@@ -18,6 +18,8 @@ import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
 import { RUNS, opening } from '#lib/mapf/runs.js';
 import { solve } from '#lib/mapf/solve.js';
+import { RUNS as ROUTING, opening as diagramOf } from '#lib/routing/diagrams.js';
+import { solve as routeDiagram } from '#lib/routing/solve.js';
 import { CRATES, categoryOf } from '#lib/registry.js';
 import { TRACES, type Trace } from '#lib/traces/index.js';
 
@@ -93,7 +95,14 @@ function demos(slug: string): Demo[] {
 		slug === 'ga-path-planning' &&
 			evo({ task: 'route', slug, run: PATH, outcome: route(PATH, GRIDS[0], 1) }),
 		slug === 'genetic-algorithm' &&
-			evo({ task: 'tour', slug, run: TOUR, outcome: tour(TOUR, TOURS[0], 1) })
+			evo({ task: 'tour', slug, run: TOUR, outcome: tour(TOUR, TOURS[0], 1) }),
+		!!ROUTING[slug] &&
+			evo({
+				task: 'diagram',
+				slug,
+				run: ROUTING[slug],
+				outcome: routeDiagram(ROUTING[slug], diagramOf(ROUTING[slug]))
+			})
 	];
 	return all.filter((d) => d !== false);
 }

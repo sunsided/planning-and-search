@@ -4,14 +4,17 @@
 	import type { GraphRun } from '#lib/evo/graphs.js';
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
+	import type { RoutingRun } from '#lib/routing/diagrams.js';
 
 	/** What a page runs: an optimizer on a function, MPPI steering a robot, a search for the
-	 * best compromises between two costs, or the genetic algorithm on paths or tours. */
+	 * best compromises between two costs, the genetic algorithm on paths or tours, or a router
+	 * of connectors between boxes. */
 	export type Demo = { slug: string; outcome: Outcome } & (
 		| { task: 'optimize'; run: Run }
 		| { task: 'drive'; run: ControlRun }
 		| { task: 'trade'; run: FrontRun }
 		| { task: 'route' | 'tour'; run: GraphRun }
+		| { task: 'diagram'; run: RoutingRun }
 	);
 </script>
 
@@ -22,22 +25,35 @@
 	import { GRIDS, TOURS, pathProgram, tourProgram } from '#lib/evo/graphs.js';
 	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
 	import type { Request } from '#lib/evo/worker.js';
+	import { DIAGRAMS, opening, program as diagramProgram } from '#lib/routing/diagrams.js';
+	import type { Request as RoutingRequest } from '#lib/routing/worker.js';
 	import { onDestroy } from 'svelte';
 	import TracePlayer from './TracePlayer.svelte';
 
 	/**
-	 * An optimizer to run on a function of two values, or MPPI to steer a robot past obstacles,
-	 * with a seed of the reader's own. It opens with the run the build made, on the first choice
-	 * with seed 1; the package loads, in a worker, when the reader first picks another choice or
+	 * A run of evolutionary-planning or connector-routing on a choice of problems, with a seed
+	 * of the reader's own where the run is random. It opens with the run the build made, with
+	 * seed 1; the package loads, in a worker, when the reader first picks another choice or
 	 * seed. A run takes at most about a second, so a choice starts it at once.
 	 */
 	let { demo, label }: { demo: Demo; label: string } = $props();
 
 	const id = $props.id();
 	const choices = $derived(
-		{ optimize: PROBLEMS, drive: LAYOUTS, trade: FRONTS, route: GRIDS, tour: TOURS }[demo.task]
+		{
+			optimize: PROBLEMS,
+			drive: LAYOUTS,
+			trade: FRONTS,
+			route: GRIDS,
+			tour: TOURS,
+			diagram: DIAGRAMS
+		}[demo.task]
 	);
-	let choice = $state(0);
+	// The page is keyed on the algorithm, so the choice it opens with only matters once.
+	// svelte-ignore state_referenced_locally
+	let choice = $state(demo.task === 'diagram' ? DIAGRAMS.indexOf(opening(demo.run)) : 0);
+	/** The routers are not random: no seed. */
+	const seeded = $derived(demo.task !== 'diagram');
 	let seed = $state(1);
 	let outcome: Outcome = $derived(demo.outcome);
 	let running = $state(false);
@@ -63,6 +79,8 @@
 				return pathProgram(demo.run, GRIDS[choice], s);
 			case 'tour':
 				return tourProgram(demo.run, TOURS[choice], s);
+			case 'diagram':
+				return diagramProgram(demo.run, DIAGRAMS[choice]);
 			default:
 				return optimizeProgram(demo.run, PROBLEMS[choice], s);
 		}
@@ -73,7 +91,11 @@
 		failure = '';
 		running = true;
 		if (!worker) {
-			worker = new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
+			// Two literal URLs, so that Vite bundles each worker with its own package.
+			worker =
+				demo.task === 'diagram'
+					? new Worker(new URL('../../routing/worker.ts', import.meta.url), { type: 'module' })
+					: new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
 			worker.onmessage = ({
 				data
 			}: MessageEvent<{ id: number } & ({ outcome: Outcome } | { error: string })>) => {
@@ -89,7 +111,10 @@
 				worker = undefined;
 			};
 		}
-		const request: Request = { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
+		const request: Request | RoutingRequest =
+			demo.task === 'diagram'
+				? { id: ++asked, slug: demo.slug, choice }
+				: { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
 		worker.postMessage(request);
 	}
 	function pick(i: number) {
@@ -110,7 +135,8 @@
 				drive: 'Layouts',
 				trade: 'Problems of two costs',
 				route: 'Grids',
-				tour: 'Sets of cities'
+				tour: 'Sets of cities',
+				diagram: 'Diagrams'
 			}[demo.task]}
 		>
 			{#each choices as c, i (c.name)}
@@ -119,19 +145,19 @@
 				</button>
 			{/each}
 		</div>
-		<label class="seed">
-			Seed
-			<input
-				type="number"
-				min="0"
-				step="1"
-				inputmode="numeric"
-				aria-invalid={!valid}
-				aria-describedby="{id}-status"
-				bind:value={seed}
-				onchange={start}
-			/>
-		</label>
+		{#if seeded}<label class="seed">
+				Seed
+				<input
+					type="number"
+					min="0"
+					step="1"
+					inputmode="numeric"
+					aria-invalid={!valid}
+					aria-describedby="{id}-status"
+					bind:value={seed}
+					onchange={start}
+				/>
+			</label>{/if}
 	</div>
 	<p id="{id}-status" class="status" role="status">{status}</p>
 

@@ -2,6 +2,8 @@
 // and the functions of two values it can run on. Two values, so that the reader sees every
 // candidate on a map of the cost.
 
+import { literal } from '../literal.ts';
+
 export interface Run {
 	/** The function the package exports. */
 	optimizer: string;
@@ -142,15 +144,6 @@ export const RUNS: Record<string, Run> = {
 		}
 	)
 };
-
-/** Options as a JavaScript object literal, for the programs to copy. */
-export const literal = (o: object) =>
-	JSON.stringify(o)
-		.replace(/"(\w+)":/g, '$1: ')
-		.replace(/,(?=\S)/g, ', ')
-		.replace(/\{/g, '{ ')
-		.replace(/\}/g, ' }')
-		.replace(/"/g, "'");
 
 /** The program that does what the page does, to copy. */
 export function program({ optimizer, from, options }: Run, p: Problem, seed: number): string {

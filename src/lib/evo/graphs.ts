@@ -3,7 +3,7 @@
 // algorithm. Plain code, without the package: the page imports it.
 
 import { random } from './control.ts';
-import { literal } from './runs.ts';
+import { literal } from '../literal.ts';
 
 export interface GraphRun {
 	options: Record<string, unknown>;

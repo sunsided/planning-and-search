@@ -71,7 +71,8 @@
 								drive: 'steering a robot past obstacles',
 								trade: 'trading off two costs',
 								route: 'on paths in a grid',
-								tour: 'on tours of cities'
+								tour: 'on tours of cities',
+								diagram: 'routing connectors between boxes'
 							}[demo.task]}"
 						/>
 					{/if}

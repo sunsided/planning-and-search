@@ -951,6 +951,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sunsided/connector-routing@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@sunsided/connector-routing@npm:0.2.0"
+  checksum: 10c0/f66eb829acd8040ae76a22148c4b5a7d8ce4b8b5fb08ae0c96f5fa796013deaf46334bab7efd86e98d865181427f7d8b0b03e1adf11cfff5a44265d6ec050b3a
+  languageName: node
+  linkType: hard
+
 "@sunsided/evolutionary-planning@npm:^0.1.6":
   version: 0.1.6
   resolution: "@sunsided/evolutionary-planning@npm:0.1.6"
@@ -2061,6 +2068,7 @@ __metadata:
     "@fontsource/ibm-plex-mono": "npm:^5.3.0"
     "@storybook/addon-docs": "npm:^10.6.8"
     "@storybook/sveltekit": "npm:^10.6.8"
+    "@sunsided/connector-routing": "npm:^0.2.0"
     "@sunsided/evolutionary-planning": "npm:^0.1.6"
     "@sunsided/mapf-search": "npm:^0.6.5"
     "@sveltejs/adapter-static": "npm:^4.0.1"

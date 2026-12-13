@@ -2,6 +2,7 @@ import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { PARETO } from '#lib/evo/fronts.js';
 import { TOUR } from '#lib/evo/graphs.js';
 import { RUNS } from '#lib/evo/runs.js';
+import { RUNS as ROUTING } from '#lib/routing/diagrams.js';
 import type { ControlFrame, ParetoFrame, PopulationFrame, TourFrame } from '#lib/traces/types.js';
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import EvoRunner from './EvoRunner.svelte';
@@ -156,5 +157,51 @@ export const Tour: Story = {
 			}
 		},
 		label: 'Genetic Algorithm on tours of cities'
+	}
+};
+
+const a: [number, number][] = [
+	[60, 20],
+	[100, 20],
+	[100, 80],
+	[140, 80]
+];
+const b: [number, number][] = [
+	[60, 30],
+	[90, 30],
+	[90, 70],
+	[140, 70]
+];
+
+/** A* routing two connectors, made up. A diagram loads the real router. */
+export const Routing: Story = {
+	args: {
+		demo: {
+			task: 'diagram',
+			slug: 'a-star',
+			run: ROUTING['a-star'],
+			outcome: {
+				trace: {
+					scene: {
+						kind: 'diagram',
+						boxes: [
+							[0, 0, 60, 40],
+							[140, 60, 60, 40]
+						],
+						view: [-12, -12, 224, 124]
+					},
+					frames: [[a], [a, b]].map((routes, k) => ({
+						routes: routes.map((points, net) => ({ net, points })),
+						ports: [a[0], b[0], a[3], b[3]],
+						crossings: [],
+						added: null,
+						note: `Connector ${k + 1}`
+					})),
+					legend: 'Two made-up connectors between two boxes.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'A* routing connectors between boxes'
 	}
 };

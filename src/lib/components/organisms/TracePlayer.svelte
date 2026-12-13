@@ -3,6 +3,7 @@
 	import GridView from '#lib/components/molecules/GridView.svelte';
 	import MapfView from '#lib/components/molecules/MapfView.svelte';
 	import ControlView from '#lib/components/molecules/ControlView.svelte';
+	import DiagramView from '#lib/components/molecules/DiagramView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
 	import ParetoView from '#lib/components/molecules/ParetoView.svelte';
 	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
@@ -48,7 +49,9 @@
 		population: 220,
 		control: 120,
 		pareto: 220,
-		tour: 220
+		tour: 220,
+		// A diagram changes a lot from one frame to the next: a stage of the router.
+		diagram: 900
 	};
 	const KEY_LEGEND = $derived(
 		{
@@ -88,6 +91,11 @@
 			tour: [
 				['city', 'city'],
 				['plan', 'best tour so far']
+			],
+			diagram: [
+				['closed', 'box'],
+				['city', 'port'],
+				['best', 'crossing']
 			]
 		}[trace.scene.kind]
 	);
@@ -107,6 +115,8 @@
 			<ParetoView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'tour'}
 			<TourView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'diagram'}
+			<DiagramView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}

@@ -131,6 +131,24 @@ export interface TourFrame {
 	note: string;
 }
 
+/** Boxes of a diagram, with y growing down, and the connectors routed between them. */
+export interface DiagramScene {
+	kind: 'diagram';
+	boxes: [x: number, y: number, width: number, height: number][];
+	/** What every frame shows, so that the drawing keeps its scale: x, y, width, height. */
+	view: [number, number, number, number];
+}
+
+export interface DiagramFrame {
+	/** Each route or segment of a tree, with the connector or net it belongs to. */
+	routes: { net: number; points: [number, number][] }[];
+	ports: [number, number][];
+	crossings: [number, number][];
+	/** A box that this frame adds to the diagram. */
+	added: [x: number, y: number, width: number, height: number] | null;
+	note: string;
+}
+
 export type Trace = (
 	| { scene: GridScene; frames: GridFrame[] }
 	| { scene: PlaneScene; frames: PlaneFrame[] }
@@ -139,6 +157,7 @@ export type Trace = (
 	| { scene: ControlScene; frames: ControlFrame[] }
 	| { scene: ParetoScene; frames: ParetoFrame[] }
 	| { scene: TourScene; frames: TourFrame[] }
+	| { scene: DiagramScene; frames: DiagramFrame[] }
 ) & {
 	legend: string;
 	/** The swatches of the key, as class and text, where the kind's own do not fit. */
