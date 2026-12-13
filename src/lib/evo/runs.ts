@@ -7,7 +7,7 @@ export interface Run {
 	optimizer: string;
 	/** What it starts from: a point and a step size, the box, or the box as a space. */
 	from: 'start' | 'bounds' | 'space';
-	options: Record<string, string | number | boolean>;
+	options: Record<string, unknown>;
 	/** What to look for; inline rich text. */
 	hint: string;
 }
@@ -104,22 +104,66 @@ export const RUNS: Record<string, Run> = {
 		'geneticAlgorithm',
 		'space',
 		'A population of 100 with simulated binary crossover and polynomial mutation. It finds the region of the optimum fast, and refines it slowly.'
+	),
+	rmhc: run(
+		'hillClimb',
+		'space',
+		'One candidate, changed at random; a change is kept if it is not worse. Each frame shows the latest steps: a short trail that wanders along the valley of Rosenbrock.'
+	),
+	'memetic-algorithm': run(
+		'geneticAlgorithm',
+		'space',
+		"A genetic algorithm with a population of 20 that improves a fifth of its children with 30 evaluations of Rosenbrock's method. The tight clusters of candidates are those local searches; it gets far closer than the same algorithm without them.",
+		{
+			populationSize: 20,
+			// The default schedule, up to 800 evaluations a search, would use the limit in a few searches.
+			memetic: {
+				local: { type: 'rosenbrock' },
+				schedule: { type: 'fixed', probability: 0.2, evaluations: 30 }
+			}
+		}
+	),
+	'gleam-diffusion-model': run(
+		'diffusionModel',
+		'space',
+		'60 individuals on a ring, each mating only with its 8 nearest neighbours, so good genes spread slowly and several regions are searched at once.'
+	),
+	hygleam: run(
+		'diffusionModel',
+		'space',
+		"The diffusion model on a ring of 30 with demes of 5, whose best children are improved by Rosenbrock's method. How often and for how many evaluations adapts as it runs; it gets far closer than the diffusion model alone.",
+		{
+			populationSize: 30,
+			demeSize: 5,
+			memetic: {
+				local: { type: 'rosenbrock' },
+				schedule: { type: 'adaptive', intensities: [5, 10, 20, 40], window: 5 }
+			}
+		}
 	)
 };
 
 /** The program that does what the page does, to copy. */
 export function program({ optimizer, from, options }: Run, p: Problem, seed: number): string {
-	const opts = Object.entries({ ...options, seed })
-		.map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : v}`)
-		.join(', ');
+	const literal = (o: object) =>
+		JSON.stringify(o)
+			.replace(/"(\w+)":/g, '$1: ')
+			.replace(/,(?=\S)/g, ', ')
+			.replace(/\{/g, '{ ')
+			.replace(/\}/g, ' }')
+			.replace(/"/g, "'");
+	const opts = { ...options, seed };
 	const box = `const box = { lower: [${p.lower.join(', ')}], upper: [${p.upper.join(', ')}] };\n`;
 	const [setup, call] = {
-		start: ['', `${optimizer}(${p.cost}, [${p.start.join(', ')}], { sigma: ${p.sigma}, ${opts} })`],
+		start: [
+			'',
+			`${optimizer}(${p.cost}, [${p.start.join(', ')}], ${literal({ sigma: p.sigma, ...opts })})`
+		],
 		bounds: [
 			box,
-			`${optimizer}(${p.cost}, box, { ${optimizer === 'ipopCmaEs' ? 'bounds: box, ' : ''}${opts} })`
+			`${optimizer}(${p.cost}, box, ${literal(opts).replace(/^\{ /, optimizer === 'ipopCmaEs' ? '{ bounds: box, ' : '{ ')})`
 		],
-		space: [box, `${optimizer}({ type: 'real', ...box }, ${p.cost}, { ${opts} })`]
+		space: [box, `${optimizer}({ type: 'real', ...box }, ${p.cost}, ${literal(opts)})`]
 	}[from];
 	return `// npm install @sunsided/evolutionary-planning
 import { ${optimizer}, ${p.cost} } from '@sunsided/evolutionary-planning';

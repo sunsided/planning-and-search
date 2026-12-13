@@ -187,7 +187,7 @@
 	},
 	{
 		"name": "evolutionary-planning",
-		"version": "0.1.4",
+		"version": "0.1.5",
 		"repo": "sunsided/evolutionary-planning",
 		"description": "Evolutionary planning for no_std: genetic algorithms, evolution strategies, CMA-ES, MPPI control and multi-objective evolutionary search over plans, paths and trajectories",
 		"license": "MIT OR Apache-2.0",

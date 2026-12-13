@@ -951,10 +951,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sunsided/evolutionary-planning@npm:^0.1.4":
-  version: 0.1.4
-  resolution: "@sunsided/evolutionary-planning@npm:0.1.4"
-  checksum: 10c0/26ca44155e510799ed45cceeb8d4c01ba37104cb29b932295cf1401ea58ef57647f9babb0409a09c83a641399eeb0e51199d2d302f51453d82ee8c39941c2632
+"@sunsided/evolutionary-planning@npm:^0.1.5":
+  version: 0.1.5
+  resolution: "@sunsided/evolutionary-planning@npm:0.1.5"
+  checksum: 10c0/6eaf1a5832da43f95a96ecacfe88e5ffc56dd08ed4ff499101963cb15cd4bd115651a770f8bf35e61eeeedf2f03fba179046385d04f4ffbba71e15f0aff271a5
   languageName: node
   linkType: hard
 
@@ -2061,7 +2061,7 @@ __metadata:
     "@fontsource/ibm-plex-mono": "npm:^5.3.0"
     "@storybook/addon-docs": "npm:^10.6.8"
     "@storybook/sveltekit": "npm:^10.6.8"
-    "@sunsided/evolutionary-planning": "npm:^0.1.4"
+    "@sunsided/evolutionary-planning": "npm:^0.1.5"
     "@sunsided/mapf-search": "npm:^0.6.4"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.1.1"

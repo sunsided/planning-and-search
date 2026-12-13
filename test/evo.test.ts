@@ -45,6 +45,16 @@ test('the runs show what the hints promise', () => {
 		.join(' ');
 	assert.match(notes, /restart 1 with 12 per generation.*restart 2 with 24/);
 	assert.deepEqual(solve(RUNS.es, rosenbrock, 7), solve(RUNS.es, rosenbrock, 7), 'a seed repeats');
+	const without = (slug: string) => {
+		const { memetic, ...options } = RUNS[slug].options;
+		assert.ok(memetic, slug);
+		return { ...RUNS[slug], options };
+	};
+	for (const p of PROBLEMS)
+		for (const slug of ['memetic-algorithm', 'hygleam']) {
+			const plain = Number(/Best cost ([^ ]+)/.exec(solve(without(slug), p, 1).summary)![1]);
+			assert.ok(best(slug, p) * 5 < plain, `${slug} gets far closer on ${p.name}`);
+		}
 });
 
 const quiet = { log() {} };
