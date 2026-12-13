@@ -1,12 +1,15 @@
-// Steers the robot of control.ts with MPPI of the crate, compiled to WebAssembly. Like
-// solve.ts, only the build and worker.ts may import it.
+// Steers the robot of control.ts with MPPI of the crate, compiled to WebAssembly, or with its
+// rolling horizon evolution or its STL shield. Like solve.ts, only the build and worker.ts may
+// import it.
 
 import * as evo from '@sunsided/evolutionary-planning';
 import type { ControlFrame, Trace } from '../traces/types.ts';
 import {
+	ACCEL,
 	AMBIGUITY,
 	BASE,
 	GOAL,
+	HEADINGS,
 	MAX_STEPS,
 	RADIUS,
 	RISK,
@@ -14,14 +17,20 @@ import {
 	SHIELD,
 	SIZE,
 	START,
+	STEPS,
 	arrived,
 	clearance,
 	cost,
 	distance,
+	follow,
+	formula,
 	move,
 	push,
 	random,
 	rollout,
+	signals,
+	steer,
+	stepCost,
 	type ControlRun,
 	type Layout,
 	type Point,
@@ -40,10 +49,59 @@ const point = ([x, y]: number[]): Point => [+x.toFixed(2), +y.toFixed(2)];
 const thin = (states: State[]) =>
 	states.filter((_, k) => k % EVERY === EVERY - 1 || k === states.length - 1).map(point);
 
-export function drive(run: ControlRun, layout: Layout, seed: number): Outcome {
+/** What a controller does in a step: the controls now, and what to draw and say about it. */
+interface Decision {
+	first: number[];
+	plan: State[];
+	samples: State[][];
+	note: string;
+}
+
+/** The controller of a run, deciding from the state it is given. */
+function controller(run: ControlRun, layout: Layout, seed: number) {
 	const { obstacles } = layout;
+	if (run.mode === 'rhea') {
+		const rhea = new evo.RollingHorizon<number[]>(
+			{ type: 'real', lower: [-ACCEL, -ACCEL], upper: [ACCEL, ACCEL] },
+			{ ...run.options, seed }
+		);
+		const horizon = (run.options.horizon as number) ?? STEPS;
+		return {
+			decide(state: State): Decision {
+				// The package rolls out one plan after the other, a step per call.
+				const samples: State[][] = Array.from({ length: SAMPLES }, () => []);
+				let calls = 0;
+				const d = rhea.plan((s: State, [ax, ay]: number[]) => {
+					const next = move(s, ax, ay);
+					samples[Math.floor(calls++ / horizon)]?.push(next);
+					return { state: next, cost: stepCost(obstacles, next), done: false };
+				}, state);
+				return {
+					first: d.action,
+					plan: rollout(state, d.plan.flat()),
+					samples,
+					note: `best plan cost ${n(d.cost)}`
+				};
+			},
+			free: () => rhea.free()
+		};
+	}
+	if (run.mode === 'stl') {
+		return {
+			decide(state: State): Decision {
+				const paths = HEADINGS.map((v) => follow(state, v));
+				const pick = evo.stlShield(formula(distance(state)), paths, (p) => signals(obstacles, p))!;
+				return {
+					first: steer(state, HEADINGS[pick.index]),
+					plan: paths[pick.index],
+					samples: paths.filter((_, i) => i % 2 === 0),
+					note: `robustness ${n(pick.robustness)}`
+				};
+			},
+			free() {}
+		};
+	}
 	const mppi = new evo.Mppi({ ...BASE, ...run.options, seed } as evo.MppiOptions);
-	const pushes = random(seed);
 	let state: State = [...START];
 	// The first candidates of each update, as the package evaluates them.
 	let sampled: State[][] = [];
@@ -75,16 +133,9 @@ export function drive(run: ControlRun, layout: Layout, seed: number): Outcome {
 		clearance(obstacles, state[0], state[1]) - SHIELD.margin,
 		...rollout(state, plan).map(([x, y]) => clearance(obstacles, x, y) - SHIELD.margin)
 	];
-
-	const path: Point[] = [point(state)];
-	const frames: ControlFrame[] = [];
-	let closest = Infinity;
-	let touches = 0;
-	let change = 0;
-	let last = [0, 0];
-	let step = 0;
-	try {
-		while (step < MAX_STEPS && !arrived(state)) {
+	return {
+		decide(now: State): Decision {
+			state = now;
 			sampled = [];
 			const plan = mppi.replan(objective);
 			let first = plan.first;
@@ -94,12 +145,36 @@ export function drive(run: ControlRun, layout: Layout, seed: number): Outcome {
 				controls = mppi.nominal;
 				first = controls.slice(0, 2);
 			}
-			frames.push({
-				step,
-				samples: sampled.map(thin),
-				plan: thin(rollout(state, controls)),
-				note: ''
-			});
+			return {
+				first,
+				plan: rollout(state, controls),
+				samples: sampled,
+				note: `${Math.round(plan.effectiveSamples)} samples count`
+			};
+		},
+		free() {
+			mppi.free();
+			risky?.free();
+		}
+	};
+}
+
+export function drive(run: ControlRun, layout: Layout, seed: number): Outcome {
+	const { obstacles } = layout;
+	const control = controller(run, layout, seed);
+	const pushes = random(seed);
+	let state: State = [...START];
+	const path: Point[] = [point(state)];
+	const frames: ControlFrame[] = [];
+	let closest = Infinity;
+	let touches = 0;
+	let change = 0;
+	let last = [0, 0];
+	let step = 0;
+	try {
+		while (step < MAX_STEPS && !arrived(state)) {
+			const d = control.decide(state);
+			const first = d.first;
 			state = move(state, first[0], first[1], push(pushes));
 			path.push(point(state));
 			change += Math.hypot(first[0] - last[0], first[1] - last[1]);
@@ -108,17 +183,21 @@ export function drive(run: ControlRun, layout: Layout, seed: number): Outcome {
 			closest = Math.min(closest, h);
 			if (h < 0) touches++;
 			step++;
-			frames.at(-1)!.note = [
-				`Step ${step}`,
-				`${n(step * 0.1, 1)} s`,
-				`${n(distance(state))} to the goal`,
-				`${n(h)} from the nearest obstacle`,
-				`${Math.round(plan.effectiveSamples)} samples count`
-			].join(' · ');
+			frames.push({
+				step: step - 1,
+				samples: d.samples.map(thin),
+				plan: thin(d.plan),
+				note: [
+					`Step ${step}`,
+					`${n(step * 0.1, 1)} s`,
+					`${n(distance(state))} to the goal`,
+					`${n(h)} from the nearest obstacle`,
+					d.note
+				].join(' · ')
+			});
 		}
 	} finally {
-		mppi.free();
-		risky?.free();
+		control.free();
 	}
 
 	const every = Math.ceil(frames.length / FRAMES);

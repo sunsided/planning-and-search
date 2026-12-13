@@ -1,9 +1,17 @@
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { PARETO } from '#lib/evo/fronts.js';
 import { TOUR } from '#lib/evo/graphs.js';
+import { ELITES, GP } from '#lib/evo/programs.js';
 import { RUNS } from '#lib/evo/runs.js';
 import { RUNS as ROUTING } from '#lib/routing/diagrams.js';
-import type { ControlFrame, ParetoFrame, PopulationFrame, TourFrame } from '#lib/traces/types.js';
+import type {
+	ArchiveFrame,
+	ChartFrame,
+	ControlFrame,
+	ParetoFrame,
+	PopulationFrame,
+	TourFrame
+} from '#lib/traces/types.js';
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import EvoRunner from './EvoRunner.svelte';
 
@@ -203,5 +211,72 @@ export const Routing: Story = {
 			}
 		},
 		label: 'A* routing connectors between boxes'
+	}
+};
+
+// A made-up map that grows from the middle.
+const archive: ArchiveFrame[] = [3, 6, 9].map((r) => ({
+	levels: Array.from({ length: 400 }, (_, c) => {
+		const d = Math.hypot(Math.floor(c / 20) - 9.5, (c % 20) - 9.5);
+		return d < r ? Math.max(1, 8 - Math.floor(d)) : 0;
+	}).join(''),
+	note: `${r * 1000} evaluations`
+}));
+
+/** MAP-Elites on a made-up map. A function loads the real run. */
+export const MapElites: Story = {
+	args: {
+		demo: {
+			task: 'illuminate',
+			slug: 'map-elites',
+			run: ELITES,
+			outcome: {
+				trace: {
+					scene: { kind: 'archive', bins: 20, lower: [-5, -5], upper: [5, 5] },
+					frames: archive,
+					legend: 'A made-up map.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'MAP-Elites on a map of behaviour'
+	}
+};
+
+// Made-up programs that come closer to x².
+const xs = Array.from({ length: 21 }, (_, i) => -1 + i / 10);
+const chart: ChartFrame[] = [
+	['x', (x: number) => x],
+	['(x × 1)', (x: number) => x * 0.5 + 0.3],
+	['(x × x)', (x: number) => x * x]
+].map(([text, f], i) => ({
+	line: xs.map((x): [number, number] => [x, (f as (x: number) => number)(x)]),
+	text: [text as string],
+	note: `Generation ${i + 1}`
+}));
+
+/** Genetic programming on made-up programs. A formula loads the real run. */
+export const GeneticProgramming: Story = {
+	args: {
+		demo: {
+			task: 'regress',
+			slug: 'genetic-programming',
+			run: GP,
+			outcome: {
+				trace: {
+					scene: {
+						kind: 'chart',
+						lower: [-1, -1.25],
+						upper: [1, 1.25],
+						labels: ['x', 'value'],
+						points: xs.map((x): [number, number] => [x, x * x])
+					},
+					frames: chart,
+					legend: 'Made-up programs for x².'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'Genetic programming on formulas'
 	}
 };

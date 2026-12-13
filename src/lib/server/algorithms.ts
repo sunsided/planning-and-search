@@ -10,10 +10,11 @@ import type { Demo as EvoDemo } from '#lib/components/organisms/EvoRunner.svelte
 import type { Demo as MapfDemo } from '#lib/components/organisms/MapfRunner.svelte';
 import { CONTROL, LAYOUTS } from '#lib/evo/control.js';
 import { drive } from '#lib/evo/drive.js';
-import { route, tour } from '#lib/evo/evolve.js';
+import { illuminate, plan, regress, route, tour, tune } from '#lib/evo/evolve.js';
 import { FRONTS, PARETO } from '#lib/evo/fronts.js';
 import { GRIDS, PATH, TOUR, TOURS } from '#lib/evo/graphs.js';
 import { trade } from '#lib/evo/pareto.js';
+import { BUDGETS, ELITES, GP, NICHES, PROGRAMMER, SAS, TARGETS, TASKS } from '#lib/evo/programs.js';
 import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
 import { RUNS, opening } from '#lib/mapf/runs.js';
@@ -96,6 +97,14 @@ function demos(slug: string): Demo[] {
 			evo({ task: 'route', slug, run: PATH, outcome: route(PATH, GRIDS[0], 1) }),
 		slug === 'genetic-algorithm' &&
 			evo({ task: 'tour', slug, run: TOUR, outcome: tour(TOUR, TOURS[0], 1) }),
+		slug === 'map-elites' &&
+			evo({ task: 'illuminate', slug, run: ELITES, outcome: illuminate(ELITES, NICHES[0], 1) }),
+		slug === 'genetic-programming' &&
+			evo({ task: 'regress', slug, run: GP, outcome: regress(GP, TARGETS[0], 1) }),
+		slug === 'evolutionary-programmer' &&
+			evo({ task: 'tune', slug, run: PROGRAMMER, outcome: tune(PROGRAMMER, BUDGETS[0], 1) }),
+		slug === 'ga-over-sas-plus-plans' &&
+			evo({ task: 'plan', slug, run: SAS, outcome: plan(SAS, TASKS[0], 1) }),
 		!!ROUTING[slug] &&
 			evo({
 				task: 'diagram',

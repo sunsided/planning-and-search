@@ -6,14 +6,17 @@
 	import type { Run } from '#lib/evo/runs.js';
 	import type { RoutingRun } from '#lib/routing/diagrams.js';
 
-	/** What a page runs: an optimizer on a function, MPPI steering a robot, a search for the
-	 * best compromises between two costs, the genetic algorithm on paths or tours, or a router
-	 * of connectors between boxes. */
+	/** What a page runs: an optimizer on a function, a controller steering a robot, a search for
+	 * the best compromises between two costs, the genetic algorithm on paths, tours, programs or
+	 * plans, MAP-Elites, the evolutionary programmer, or a router of connectors between boxes. */
 	export type Demo = { slug: string; outcome: Outcome } & (
 		| { task: 'optimize'; run: Run }
 		| { task: 'drive'; run: ControlRun }
 		| { task: 'trade'; run: FrontRun }
-		| { task: 'route' | 'tour'; run: GraphRun }
+		| {
+				task: 'route' | 'tour' | 'illuminate' | 'regress' | 'tune' | 'plan';
+				run: GraphRun;
+		  }
 		| { task: 'diagram'; run: RoutingRun }
 	);
 </script>
@@ -23,6 +26,16 @@
 	import { LAYOUTS, program as driveProgram } from '#lib/evo/control.js';
 	import { FRONTS, program as tradeProgram } from '#lib/evo/fronts.js';
 	import { GRIDS, TOURS, pathProgram, tourProgram } from '#lib/evo/graphs.js';
+	import {
+		BUDGETS,
+		NICHES,
+		TARGETS,
+		TASKS,
+		elitesProgram,
+		gpProgram,
+		programmerProgram,
+		sasProgram
+	} from '#lib/evo/programs.js';
 	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
 	import type { Request } from '#lib/evo/worker.js';
 	import { DIAGRAMS, opening, program as diagramProgram } from '#lib/routing/diagrams.js';
@@ -46,6 +59,10 @@
 			trade: FRONTS,
 			route: GRIDS,
 			tour: TOURS,
+			illuminate: NICHES,
+			regress: TARGETS,
+			tune: BUDGETS,
+			plan: TASKS,
 			diagram: DIAGRAMS
 		}[demo.task]
 	);
@@ -79,6 +96,14 @@
 				return pathProgram(demo.run, GRIDS[choice], s);
 			case 'tour':
 				return tourProgram(demo.run, TOURS[choice], s);
+			case 'illuminate':
+				return elitesProgram(demo.run, NICHES[choice], s);
+			case 'regress':
+				return gpProgram(demo.run, TARGETS[choice], s);
+			case 'tune':
+				return programmerProgram(demo.run, BUDGETS[choice], s);
+			case 'plan':
+				return sasProgram(demo.run, TASKS[choice], s);
 			case 'diagram':
 				return diagramProgram(demo.run, DIAGRAMS[choice]);
 			default:
@@ -136,6 +161,10 @@
 				trade: 'Problems of two costs',
 				route: 'Grids',
 				tour: 'Sets of cities',
+				illuminate: 'Functions of six values',
+				regress: 'Formulas to find',
+				tune: 'Budgets of paths',
+				plan: 'Planning tasks',
 				diagram: 'Diagrams'
 			}[demo.task]}
 		>

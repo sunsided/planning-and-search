@@ -3,6 +3,8 @@
 	import GridView from '#lib/components/molecules/GridView.svelte';
 	import MapfView from '#lib/components/molecules/MapfView.svelte';
 	import ControlView from '#lib/components/molecules/ControlView.svelte';
+	import ArchiveView from '#lib/components/molecules/ArchiveView.svelte';
+	import ChartView from '#lib/components/molecules/ChartView.svelte';
 	import DiagramView from '#lib/components/molecules/DiagramView.svelte';
 	import PlaneView from '#lib/components/molecules/PlaneView.svelte';
 	import ParetoView from '#lib/components/molecules/ParetoView.svelte';
@@ -51,7 +53,10 @@
 		pareto: 220,
 		tour: 220,
 		// A diagram changes a lot from one frame to the next: a stage of the router.
-		diagram: 900
+		diagram: 900,
+		archive: 220,
+		// A chart's frame may be a whole new program or plan to read.
+		chart: 600
 	};
 	const KEY_LEGEND = $derived(
 		{
@@ -96,7 +101,9 @@
 				['closed', 'box'],
 				['city', 'port'],
 				['best', 'crossing']
-			]
+			],
+			archive: [['cost', 'cost of the best in a cell, high to low']],
+			chart: [['plan', 'best so far']]
 		}[trace.scene.kind]
 	);
 </script>
@@ -117,6 +124,10 @@
 			<TourView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'diagram'}
 			<DiagramView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'archive'}
+			<ArchiveView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'chart'}
+			<ChartView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}

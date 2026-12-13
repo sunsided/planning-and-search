@@ -149,6 +149,42 @@ export interface DiagramFrame {
 	note: string;
 }
 
+/**
+ * A map of behaviour: two measures of what a candidate does, cut into `bins × bins` cells, each
+ * with the cost of the best candidate in it.
+ */
+export interface ArchiveScene {
+	kind: 'archive';
+	bins: number;
+	lower: [number, number];
+	upper: [number, number];
+}
+
+export interface ArchiveFrame {
+	/**
+	 * A digit per cell, numbered as the package does (`x bin × bins + y bin`): 0 where no
+	 * candidate is yet, else the cost of its best from 1 (high) to 8 (low).
+	 */
+	levels: string;
+	note: string;
+}
+
+/** A chart: fixed points, and a line and lines of text that each frame shows. */
+export interface ChartScene {
+	kind: 'chart';
+	lower: [number, number];
+	upper: [number, number];
+	labels: [x: string, y: string];
+	points: [number, number][];
+}
+
+export interface ChartFrame {
+	line: [number, number][];
+	/** The best so far in words: a program, a plan or the settings of a planner. */
+	text: string[];
+	note: string;
+}
+
 export type Trace = (
 	| { scene: GridScene; frames: GridFrame[] }
 	| { scene: PlaneScene; frames: PlaneFrame[] }
@@ -158,6 +194,8 @@ export type Trace = (
 	| { scene: ParetoScene; frames: ParetoFrame[] }
 	| { scene: TourScene; frames: TourFrame[] }
 	| { scene: DiagramScene; frames: DiagramFrame[] }
+	| { scene: ArchiveScene; frames: ArchiveFrame[] }
+	| { scene: ChartScene; frames: ChartFrame[] }
 ) & {
 	legend: string;
 	/** The swatches of the key, as class and text, where the kind's own do not fit. */

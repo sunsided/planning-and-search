@@ -72,6 +72,10 @@
 								trade: 'trading off two costs',
 								route: 'on paths in a grid',
 								tour: 'on tours of cities',
+								illuminate: 'on a map of behaviour',
+								regress: 'on formulas',
+								tune: 'evolving path planners',
+								plan: 'on plans for a truck',
 								diagram: 'routing connectors between boxes'
 							}[demo.task]}"
 						/>

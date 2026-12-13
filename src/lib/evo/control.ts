@@ -3,6 +3,9 @@
 // Plain code without the package, so that the page can show the layouts and the program
 // without loading it.
 
+import type { Formula } from '@sunsided/evolutionary-planning';
+import { literal } from '../literal.ts';
+
 export type Point = [number, number];
 /** Robot state: position and velocity. */
 export type State = [x: number, y: number, vx: number, vy: number];
@@ -69,20 +72,26 @@ export function rollout(state: State, plan: number[]): State[] {
 }
 
 /**
- * The cost of a plan: the distance to the goal at every step and at the end, a steep price for
- * touching an obstacle, and smaller ones for speeding and for leaving the square.
+ * The cost of one step that ends in `s`: its distance to the goal, a steep price for touching an
+ * obstacle, and smaller ones for speeding and for leaving the square.
  */
+export function stepCost(obstacles: Disc[], s: State): number {
+	const h = clearance(obstacles, s[0], s[1]);
+	const v = Math.hypot(s[2], s[3]);
+	let c = DT * distance(s);
+	if (h < 0) c += DT * 1000 * (1 - h);
+	if (v > SPEED) c += DT * 20 * (v - SPEED) ** 2;
+	if (s[0] < 0 || s[0] > SIZE || s[1] < 0 || s[1] > SIZE) c += DT * 100;
+	return c;
+}
+
+/** The cost of a plan: that of every step, and the distance to the goal at the end. */
 export function cost(obstacles: Disc[], state: State, plan: number[]): number {
 	let c = 0;
 	let s = state;
 	for (let k = 0; k < plan.length / 2; k++) {
 		s = move(s, plan[2 * k], plan[2 * k + 1]);
-		const h = clearance(obstacles, s[0], s[1]);
-		const v = Math.hypot(s[2], s[3]);
-		c += DT * distance(s);
-		if (h < 0) c += DT * 1000 * (1 - h);
-		if (v > SPEED) c += DT * 20 * (v - SPEED) ** 2;
-		if (s[0] < 0 || s[0] > SIZE || s[1] < 0 || s[1] > SIZE) c += DT * 100;
+		c += stepCost(obstacles, s);
 	}
 	return c + 3 * distance(s);
 }
@@ -108,10 +117,13 @@ export const push = (next: () => number): Point => [
 ];
 
 export interface ControlRun {
-	/** Options of the package's `Mppi`, on top of BASE. */
+	/** Options of the package's `Mppi`, on top of BASE, or of its `RollingHorizon`. */
 	options: Record<string, unknown>;
-	/** What else the run does: weigh risk, allow for stronger pushes, or repair the plan. */
-	mode: 'plain' | 'risk' | 'ambiguity' | 'shield';
+	/**
+	 * What else the run does: weigh risk, allow for stronger pushes, or repair the plan; or not
+	 * MPPI at all: rolling horizon evolution, or the choice of the most robust of a few paths.
+	 */
+	mode: 'plain' | 'risk' | 'ambiguity' | 'shield' | 'rhea' | 'stl';
 	/** What to look for; inline rich text. */
 	hint: string;
 }
@@ -136,6 +148,69 @@ export const RISK = {
 export const AMBIGUITY = { radius: 0.01, lipschitz: 1, order: 1 };
 /** Shield-MPPI keeps this distance, and lets it shrink by at most a fifth per step. */
 export const SHIELD = { margin: 0.2, decay: 0.8, repair: { iterations: 200, step: 1 } };
+
+/**
+ * The STL page looks this many steps ahead along each of a number of headings at a speed, and
+ * asks that the robot keep a margin from the obstacles, stay at most at a speed, and come closer
+ * to the goal by some distance.
+ */
+export const STL = { horizon: 15, headings: 16, speed: 1.8, margin: 0.2, limit: 2, progress: 0.8 };
+
+/** The candidates of the STL page: velocities along the headings, and standing still. */
+export const HEADINGS: Point[] = [
+	...Array.from({ length: STL.headings }, (_, i): Point => {
+		const a = (2 * Math.PI * i) / STL.headings;
+		return [+(STL.speed * Math.cos(a)).toFixed(3), +(STL.speed * Math.sin(a)).toFixed(3)];
+	}),
+	[0, 0]
+];
+
+/** The acceleration that brings the robot towards a velocity within half a second. */
+export const steer = ([, , vx, vy]: State, [wx, wy]: Point): Point => [
+	Math.max(-ACCEL, Math.min(ACCEL, (wx - vx) / 0.5)),
+	Math.max(-ACCEL, Math.min(ACCEL, (wy - vy) / 0.5))
+];
+
+/**
+ * The formula of the STL page, over the signals clearance, distance to the goal and speed: always
+ * the margin, always at most the speed, and at some step `progress` closer to the goal than now.
+ */
+export const formula = (toGoal: number): Formula => {
+	const to = STL.horizon - 1;
+	return {
+		type: 'and',
+		formulas: [
+			{
+				type: 'always',
+				from: 0,
+				to,
+				formula: { type: 'atLeast', signal: 0, threshold: STL.margin }
+			},
+			{ type: 'always', from: 0, to, formula: { type: 'atMost', signal: 2, threshold: STL.limit } },
+			{
+				type: 'eventually',
+				from: 0,
+				to,
+				formula: {
+					type: 'atMost',
+					signal: 1,
+					threshold: +Math.max(0.1, toGoal - STL.progress).toFixed(3)
+				}
+			}
+		]
+	};
+};
+
+/** The signals of a path for the formula, one row per step. */
+export const signals = (obstacles: Disc[], states: State[]) =>
+	states.map((s) => [clearance(obstacles, s[0], s[1]), distance(s), Math.hypot(s[2], s[3])]);
+
+/** Where the robot goes in STL.horizon steps when it steers towards a velocity. */
+export function follow(state: State, velocity: Point): State[] {
+	const out: State[] = [];
+	for (let k = 0; k < STL.horizon; k++) out.push((state = move(state, ...steer(state, velocity))));
+	return out;
+}
 
 const run = (
 	hint: string,
@@ -192,8 +267,98 @@ export const CONTROL: Record<string, ControlRun> = {
 		`After each update it repairs the plan until the distance to the obstacles, less ${SHIELD.margin}, shrinks by at most a fifth per step. It keeps about ${SHIELD.margin} from the obstacles, where MPPI comes closer.`,
 		{},
 		'shield'
+	),
+	rhea: run(
+		'Not MPPI: every step it evolves plans of 20 steps, 200 of them, through the model of the robot, and takes the first step of the best. The next step starts from that plan, shifted by one. The faint lines are a few of the plans it tried.',
+		{ horizon: STEPS, evaluations: 200, populationSize: 10 },
+		'rhea'
+	),
+	'stl-robustness': run(
+		`Every step it follows ${STL.headings} headings and standing still for ${STL.horizon} steps ahead, half of them drawn faint, and takes the one whose path satisfies the formula most clearly: always ${STL.margin} from the obstacles, always at most speed ${STL.limit}, and at some step ${STL.progress} closer to the goal. The note shows that robustness; it is negative where no path satisfies the formula.`,
+		{},
+		'stl'
 	)
 };
+
+/** The robot of the programs to copy: the obstacles, its motion and its distances. */
+function robot(layout: Layout): string {
+	const obstacles = JSON.stringify(layout.obstacles).replace(/,/g, ', ');
+	return `const obstacles = ${obstacles}; // x, y, radius
+const goal = [${GOAL.join(', ')}];
+const radius = ${RADIUS};
+const dt = ${DT};
+
+// The robot: position and velocity; it accelerates by the controls and a push.
+const move = ([x, y, vx, vy], ax, ay, [px, py] = [0, 0]) => {
+	const ux = vx + (ax + px) * dt;
+	const uy = vy + (ay + py) * dt;
+	return [x + ux * dt, y + uy * dt, ux, uy];
+};
+const clearance = ([x, y]) =>
+	Math.min(...obstacles.map(([cx, cy, r]) => Math.hypot(x - cx, y - cy) - r - radius));
+const toGoal = ([x, y]) => Math.hypot(x - goal[0], y - goal[1]);
+`;
+}
+
+/** The program of the RHEA and STL pages, which do without MPPI. */
+function evolved(r: ControlRun, layout: Layout, seed: number): string {
+	if (r.mode === 'rhea')
+		return `// npm install @sunsided/evolutionary-planning
+import { RollingHorizon } from '@sunsided/evolutionary-planning';
+
+${robot(layout)}
+// The model of the robot: the next state and the cost of a step, the distance to the goal and
+// a steep price for touching an obstacle. The page also prices speeding and leaving the square.
+const model = (s, [ax, ay]) => {
+	const next = move(s, ax, ay);
+	const c = dt * toGoal(next) + (clearance(next) < 0 ? dt * 1000 * (1 - clearance(next)) : 0);
+	return { state: next, cost: c, done: false };
+};
+
+const planner = new RollingHorizon(
+	{ type: 'real', lower: [-${ACCEL}, -${ACCEL}], upper: [${ACCEL}, ${ACCEL}] },
+	${literal({ ...r.options, seed })}
+);
+let state = [${START.join(', ')}];
+for (let step = 0; step < ${MAX_STEPS} && toGoal(state) > 0.3; step++) {
+	const { action } = planner.plan(model, state);
+	const push = [(Math.random() - 0.5) * ${2 * PUSH}, (Math.random() - 0.5) * ${2 * PUSH}];
+	state = move(state, action[0], action[1], push);
+}
+planner.free();
+console.log(state);`;
+	return `// npm install @sunsided/evolutionary-planning
+import { stlShield } from '@sunsided/evolutionary-planning';
+
+${robot(layout)}
+// Steer towards a velocity, and the states of ${STL.horizon} steps of that.
+const steer = ([, , vx, vy], [wx, wy]) =>
+	[(wx - vx) / 0.5, (wy - vy) / 0.5].map((a) => Math.max(-${ACCEL}, Math.min(${ACCEL}, a)));
+const follow = (state, velocity) =>
+	Array.from({ length: ${STL.horizon} }, () => (state = move(state, ...steer(state, velocity))));
+const headings = [
+	...Array.from({ length: ${STL.headings} }, (_, i) => [Math.cos((i * Math.PI) / ${STL.headings / 2}), Math.sin((i * Math.PI) / ${STL.headings / 2})].map((v) => v * ${STL.speed})),
+	[0, 0]
+];
+
+// Signals clearance (0), distance to the goal (1) and speed (2): always ${STL.margin} from the
+// obstacles, always at most speed ${STL.limit}, and at some step ${STL.progress} closer to the goal.
+const formula = (now) => ({ type: 'and', formulas: [
+	{ type: 'always', from: 0, to: ${STL.horizon - 1}, formula: { type: 'atLeast', signal: 0, threshold: ${STL.margin} } },
+	{ type: 'always', from: 0, to: ${STL.horizon - 1}, formula: { type: 'atMost', signal: 2, threshold: ${STL.limit} } },
+	{ type: 'eventually', from: 0, to: ${STL.horizon - 1}, formula: { type: 'atMost', signal: 1, threshold: Math.max(0.1, now - ${STL.progress}) } }
+] });
+
+let state = [${START.join(', ')}];
+for (let step = 0; step < ${MAX_STEPS} && toGoal(state) > 0.3; step++) {
+	const { index, robustness } = stlShield(formula(toGoal(state)), headings, (v) =>
+		follow(state, v).map((s) => [clearance(s), toGoal(s), Math.hypot(s[2], s[3])])
+	);
+	const push = [(Math.random() - 0.5) * ${2 * PUSH}, (Math.random() - 0.5) * ${2 * PUSH}];
+	state = move(state, ...steer(state, headings[index]), push);
+}
+console.log(state);`;
+}
 
 /** The program that does what the page does, to copy. */
 export function program(r: ControlRun, layout: Layout, seed: number): string {
@@ -201,7 +366,7 @@ export function program(r: ControlRun, layout: Layout, seed: number): string {
 		.replace(/"(\w+)":/g, '$1: ')
 		.replace(/,(?=\S)/g, ', ')
 		.replace(/"/g, "'");
-	const obstacles = JSON.stringify(layout.obstacles).replace(/,/g, ', ');
+	if (r.mode === 'rhea' || r.mode === 'stl') return evolved(r, layout, seed);
 	const objective = {
 		plain: 'cost',
 		risk: 'riskAverse',
@@ -249,21 +414,7 @@ const riskAverse = (plan) => risky.evaluate(plan);
 	return `// npm install @sunsided/evolutionary-planning
 import { Mppi${risk ? ', RiskAverse' : ''}${shield ? ', barrierViolation' : ''} } from '@sunsided/evolutionary-planning';
 
-const obstacles = ${obstacles}; // x, y, radius
-const goal = [${GOAL.join(', ')}];
-const radius = ${RADIUS};
-const dt = ${DT};
-
-// The robot: position and velocity; it accelerates by the controls and a push.
-const move = ([x, y, vx, vy], ax, ay, [px, py] = [0, 0]) => {
-	const ux = vx + (ax + px) * dt;
-	const uy = vy + (ay + py) * dt;
-	return [x + ux * dt, y + uy * dt, ux, uy];
-};
-const clearance = ([x, y]) =>
-	Math.min(...obstacles.map(([cx, cy, r]) => Math.hypot(x - cx, y - cy) - r - radius));
-const toGoal = ([x, y]) => Math.hypot(x - goal[0], y - goal[1]);
-
+${robot(layout)}
 // The cost of a plan of ${STEPS} steps, two controls each: the distance to the goal, and a steep
 // price for touching an obstacle. The page also prices speeding and leaving the square.
 const cost = (start, plan) => {
