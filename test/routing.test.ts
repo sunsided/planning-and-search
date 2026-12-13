@@ -52,11 +52,6 @@ test('the diagrams show what the hints promise', () => {
 	const summary = (slug: string, name?: string) =>
 		solve(RUNS[slug], DIAGRAMS.find((d) => d.name === name) ?? opening(RUNS[slug])).summary;
 
-	// The 1-bend search can miss the best route, but never beats it.
-	for (const d of DIAGRAMS) {
-		const s = summary('1-bend-visibility-graph', d.name);
-		assert.ok(number(s, /length ([\d,]+)/) >= number(s, /full search: length ([\d,]+)/), d.name);
-	}
 	// Rounds of rerouting end with room in every channel.
 	const notes = frames('pathfinder').map((f) => f.note);
 	assert.ok(number(notes[0], /overuse (\d+)/) > 0, 'routed on their own, they crowd the corridor');

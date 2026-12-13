@@ -56,10 +56,6 @@ export function solve(run: RoutingRun, d: Diagram): Outcome {
 				show(routes.slice(0, k + 1), `Connector ${k + 1}: ${measure([routes[k]])}`)
 			);
 			summary = `${times(routes.length, 'route')}: ${measure(routes)}.`;
-			if (options.search === 'oneBend') {
-				const full = connectors.map((c) => cr.route(scene, c).points);
-				summary += ` The full search: ${measure(full)}.`;
-			}
 			break;
 		}
 		case 'rounds': {

@@ -122,11 +122,6 @@ export const RUNS: Record<string, RoutingRun> = {
 		options: { objective: 'fewestBendsThenShortest' },
 		hint: 'The routes run on the lines that leave the corners of the boxes and the ports, and A* searches that graph; here for the fewest bends first, then the shortest route.'
 	},
-	'1-bend-visibility-graph': {
-		stage: 'single',
-		options: { search: 'oneBend' },
-		hint: 'Only routes that hug the boxes are searched. That can miss the best route; on these diagrams it finds routes as good as the full search.'
-	},
 	pathfinder: {
 		stage: 'rounds',
 		options: SEPARATION,

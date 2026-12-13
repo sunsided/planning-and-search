@@ -126,21 +126,6 @@
 		]
 	},
 	{
-		"slug": "1-bend-visibility-graph",
-		"name": "1-bend visibility graph",
-		"aliases": ["1-bend visibility graph search"],
-		"kind": "routing",
-		"refs": ["Marriott, Stuckey and Wybrow 2014"],
-		"implementations": [
-			{
-				"crate": "connector-routing",
-				"items": ["Search"],
-				"feature": null,
-				"summary": "Opt-in A* over the lazily generated 1-bend visibility graph of obstacle-hugging routes; not exact in general."
-			}
-		]
-	},
-	{
 		"slug": "a-star",
 		"name": "A*",
 		"aliases": ["A star"],

@@ -1,7 +1,7 @@
 [
 	{
 		"name": "connector-routing",
-		"version": "0.2.0",
+		"version": "0.3.0",
 		"repo": "sunsided/connector-routing",
 		"description": "Connector routing for diagrams and schematics: many orthogonal connectors at once with bend, length and crossing costs, negotiated congestion, rip-up and reroute, and nudging",
 		"license": "MIT OR Apache-2.0",
@@ -30,7 +30,6 @@
 			}
 		],
 		"algorithms": [
-			"1-bend-visibility-graph",
 			"a-star",
 			"crossing-reduction",
 			"incremental-poly-line-routing",
