@@ -18,6 +18,8 @@ export interface GridScene {
 	costs: [cell: number, cost: number][];
 	start: number;
 	goal: number;
+	/** Cells to point out, such as the landmarks of ALT. */
+	marks?: number[];
 }
 
 export interface GridFrame {

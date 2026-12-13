@@ -6,7 +6,7 @@ import { GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
 import { solve } from '../src/lib/search/solve.ts';
 
 const released = crates.find((c) => c.name === 'heuristic-search')!.algorithms;
-const costOf = (summary: string) => Number(/cost ([\d,]+)/.exec(summary)?.[1].replace(/,/g, ''));
+const costOf = (summary: string) => Number(/cost ([\d,.]+)/.exec(summary)?.[1].replace(/,/g, ''));
 const expansionsOf = (summary: string) =>
 	Number(/after ([\d,]+) expansion/.exec(summary)?.[1].replace(/,/g, ''));
 
@@ -74,6 +74,25 @@ test('the searches keep their promises on every grid', () => {
 	);
 });
 
+test('the heuristics and the searches of the package grid keep what their hints promise', () => {
+	// The summaries of those searches end with "A* on the same grid: cost …, after …".
+	const astar = (summary: string) => summary.slice(summary.indexOf('A* on the same grid'));
+	for (const g of GRIDS) {
+		const run = (slug: string) => solve(RUNS[slug], g).summary;
+		const alt = run('alt');
+		assert.equal(costOf(alt), costOf(run('a-star')), `ALT on ${g.name} is optimal`);
+		assert.ok(expansionsOf(alt) < expansionsOf(run('a-star')), `ALT on ${g.name} expands less`);
+		assert.ok(costOf(run('octile-distance')) <= costOf(run('a-star')), g.name);
+		const jps = run('jump-point-search');
+		assert.equal(costOf(jps), costOf(astar(jps)), `JPS on ${g.name} is optimal`);
+		assert.ok(expansionsOf(jps) < expansionsOf(astar(jps)), `JPS on ${g.name} expands less`);
+		for (const slug of ['theta-star', 'lazy-theta-star']) {
+			const s = run(slug);
+			assert.ok(costOf(s) <= costOf(astar(s)), `${slug} on ${g.name} is no longer`);
+		}
+	}
+});
+
 test('the programs of the pages run and find what the page shows', () => {
 	for (const [slug, run] of Object.entries(RUNS)) {
 		const g = opening(run);
@@ -81,7 +100,8 @@ test('the programs of the pages run and find what the page shows', () => {
 		let result: { solution?: { cost: number }; stats: hs.Stats } | undefined;
 		new Function('lib', 'console', body)(hs, { log: (r: typeof result) => (result = r) });
 		const { summary } = solve(run, g);
-		assert.equal(result!.solution?.cost, costOf(summary), slug);
+		// The summary rounds to hundredths.
+		assert.equal(Math.round(result!.solution!.cost * 100) / 100, costOf(summary), slug);
 		// The frames count the calls of successors; they show the search only while the
 		// package makes one call per expansion.
 		assert.equal(result!.stats.expanded, expansionsOf(summary), slug);

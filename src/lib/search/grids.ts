@@ -76,7 +76,10 @@ export type Call =
 	| 'nbs'
 	| 'dibbs'
 	| 'baeStar'
-	| 'mm';
+	| 'mm'
+	| 'jps'
+	| 'thetaStar'
+	| 'lazyThetaStar';
 
 export interface SearchRun {
 	call: Call;
@@ -87,11 +90,21 @@ export interface SearchRun {
 	 * the goal) and `cost` (of entering a cell). The page runs the same text it shows.
 	 */
 	functions?: Record<string, string>;
+	/** Diagonal steps too, which cost √2 times as much; the heuristic is the octile distance. */
+	diagonal?: boolean;
+	/** The heuristic of ALT: exact costs to and from this many landmarks. */
+	landmarks?: number;
 	/** What to look for; inline rich text. */
 	hint: string;
 	/** The name of the grid the page opens with. Default: the first. */
 	opens?: string;
 }
+
+/**
+ * The searches of the package's own grid: eight neighbors, no mud, and no function that the
+ * page could watch, so the page shows their path and their counts.
+ */
+export const NATIVE = new Set<Call>(['jps', 'thetaStar', 'lazyThetaStar']);
 
 /** The searches from both ends: the graph needs `predecessors`. */
 export const BIDIRECTIONAL = new Set<Call>([
@@ -264,6 +277,36 @@ export const RUNS: Record<string, SearchRun> = {
 		call: 'mm',
 		options: {},
 		hint: 'Each side orders its cells by the larger of the estimate through them and twice their cost so far. So neither side expands a cell past half the cheapest cost, and the two meet in the middle.'
+	},
+	alt: {
+		call: 'aStar',
+		options: {},
+		landmarks: 3,
+		hint: 'A* with the ALT heuristic. Exact costs to and from 3 landmarks, picked far apart, give a lower bound between any two cells by the triangle inequality, and that bound knows the walls and the mud. A* expands fewer cells with it than with the Manhattan distance.'
+	},
+	'octile-distance': {
+		call: 'aStar',
+		options: {},
+		diagonal: true,
+		hint: 'A* with diagonal steps, which cost √2 times as much. The octile distance, max(dx, dy) + (√2 − 1)·min(dx, dy), is the cost of the cheapest way without walls and mud, so it never overestimates and the path is the cheapest.'
+	},
+	'jump-point-search': {
+		call: 'jps',
+		options: {},
+		opens: 'Rooms',
+		hint: "On the package's own grid, with eight neighbors and no mud, jump point search skips the cells of straight runs and open areas and expands only the jump points, where the way can turn. The summary compares its expansions with those of A* on the same grid."
+	},
+	'theta-star': {
+		call: 'thetaStar',
+		options: {},
+		opens: 'Rooms',
+		hint: 'Paths at any angle: a cell takes the parent of its parent as its own when it can see it. The path runs straight between the cells where it turns, and is shorter than any path along the grid.'
+	},
+	'lazy-theta-star': {
+		call: 'lazyThetaStar',
+		options: {},
+		opens: 'Rooms',
+		hint: 'Theta* that assumes the line of sight to the parent of the parent, and checks it only when it expands a cell. It checks fewer lines than Theta*, and its path can be a little longer.'
 	}
 };
 
@@ -272,6 +315,21 @@ export const opening = (run: SearchRun) => GRIDS.find((g) => g.name === run.open
 
 /** The program that does what the page does, to copy. */
 export function program(run: SearchRun, grid: Grid): string {
+	if (NATIVE.has(run.call))
+		return `// npm install @sunsided/heuristic-search
+import { ${run.call} } from '@sunsided/heuristic-search';
+
+// '#' is a wall, S the start and G the goal. The package's own grid: eight neighbors, a
+// straight step costs 1 and a diagonal one √2.
+const rows = [
+${grid.rows.map((r) => `\t'${r.replace(/~/g, '.')}'`).join(',\n')}
+];
+const cells = rows.join('');
+const start = cells.indexOf('S');
+const goal = cells.indexOf('G');
+const graph = { type: 'grid', rows: rows.map((r) => r.replace(/#/g, '@').replace(/[SG]/g, '.')) };
+const result = ${run.call}({ graph, start, goal }, ${literal({ maxExpansions: LIMIT, ...run.options })});
+console.log(result);`;
 	const both = BIDIRECTIONAL.has(run.call);
 	const lazy = run.call === 'lazySp';
 	const fns = Object.entries(run.functions ?? {}).map(([k, v]) => `${k}: ${v}`);
@@ -283,11 +341,44 @@ export function program(run: SearchRun, grid: Grid): string {
 		'graph',
 		'start',
 		'goal',
-		...(informed(run.call) ? ['heuristic: h'] : []),
+		...(run.landmarks
+			? ['heuristic: landmarks.heuristicTo(goal)']
+			: informed(run.call)
+				? ['heuristic: h']
+				: []),
 		...(both && informed(run.call) ? ['backwardHeuristic: (s) => distance(s, start)'] : [])
 	].join(', ');
+	const distance = run.diagonal
+		? `// The octile distance: the cheapest way without walls and mud.
+const distance = (a, b) => {
+	const dx = Math.abs((a % width) - (b % width));
+	const dy = Math.abs(Math.floor(a / width) - Math.floor(b / width));
+	return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+};`
+		: `const distance = (a, b) =>
+	Math.abs((a % width) - (b % width)) + Math.abs(Math.floor(a / width) - Math.floor(b / width));`;
+	const neighbors = run.diagonal
+		? `const free = (x, y) => x >= 0 && x < width && y >= 0 && y < rows.length && cells[y * width + x] !== '#';
+// The cells next to s, straight and diagonal, that are free; a diagonal step does not cut the
+// corner of a wall.
+const neighbors = (s) => {
+	const x = s % width;
+	const y = Math.floor(s / width);
+	return [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]
+		.filter(([dx, dy]) => free(x + dx, y + dy) && free(x + dx, y) && free(x, y + dy))
+		.map(([dx, dy]) => (y + dy) * width + x + dx);
+};
+const step = (s, n) => (s % width !== n % width && Math.floor(s / width) !== Math.floor(n / width) ? Math.SQRT2 : 1);`
+		: `// The cells next to s, right, down, left and up, that are on the grid and not walls.
+const neighbors = (s) =>
+	[[1, 0], [0, 1], [-1, 0], [0, -1]]
+		.map(([dx, dy]) => [(s % width) + dx, Math.floor(s / width) + dy])
+		.filter(([x, y]) => x >= 0 && x < width && y >= 0 && y < rows.length)
+		.map(([x, y]) => y * width + x)
+		.filter((n) => cells[n] !== '#');`;
+	const enter = lazy ? '1' : run.diagonal ? 'step(s, n) * cost(n)' : 'cost(n)';
 	return `// npm install @sunsided/heuristic-search
-import { ${run.call} } from '@sunsided/heuristic-search';
+import { ${[run.call, ...(run.landmarks ? ['Landmarks'] : [])].join(', ')} } from '@sunsided/heuristic-search';
 
 // '#' is a wall, '~' mud that costs ${MUD} to enter, S the start and G the goal.
 const rows = [
@@ -298,25 +389,23 @@ const cells = rows.join('');
 const start = cells.indexOf('S');
 const goal = cells.indexOf('G');
 const cost = (s) => (cells[s] === '~' ? ${MUD} : 1);
-const distance = (a, b) =>
-	Math.abs((a % width) - (b % width)) + Math.abs(Math.floor(a / width) - Math.floor(b / width));
-const h = (s) => distance(s, goal);
-// The cells next to s, right, down, left and up, that are on the grid and not walls.
-const neighbors = (s) =>
-	[[1, 0], [0, 1], [-1, 0], [0, -1]]
-		.map(([dx, dy]) => [(s % width) + dx, Math.floor(s / width) + dy])
-		.filter(([x, y]) => x >= 0 && x < width && y >= 0 && y < rows.length)
-		.map(([x, y]) => y * width + x)
-		.filter((n) => cells[n] !== '#');
+${distance}
+${run.landmarks && !fns.length ? '' : 'const h = (s) => distance(s, goal);\n'}${neighbors}
 ${lazy ? '// Lower bounds of the costs: evaluate tells the true ones.\n' : ''}const graph = {
 	type: 'implicit',
-	successors: (s) => neighbors(s).map((n) => ({ state: n, cost: ${lazy ? '1' : 'cost(n)'} }))${
-		both
+	successors: (s) => neighbors(s).map((n) => ({ state: n, cost: ${enter} }))${
+		both || run.landmarks
 			? `,
 	predecessors: (s) => neighbors(s).map((n) => ({ state: n, cost: cost(s) }))`
 			: ''
 	}
 };
-const result = ${run.call}({ ${problem} }, ${options});
+${
+	run.landmarks
+		? `// Exact costs to and from ${run.landmarks} landmarks, picked far apart.
+const landmarks = new Landmarks({ graph, start, count: ${run.landmarks} });
+`
+		: ''
+}const result = ${run.call}({ ${problem} }, ${options});
 console.log(result);`;
 }

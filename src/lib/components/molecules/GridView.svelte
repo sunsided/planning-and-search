@@ -67,6 +67,14 @@
 			rx="1.5"
 		/>{/if}
 	{#if frame.path.length}<path class="path" d={pathD} />{/if}
+	{#each scene.marks ?? [] as i (i)}<rect
+			class="mark"
+			x={center(i)[0] - CELL * 0.22}
+			y={center(i)[1] - CELL * 0.22}
+			width={CELL * 0.44}
+			height={CELL * 0.44}
+			transform="rotate(45 {center(i).join(' ')})"
+		/>{/each}
 	<circle class="endpoint" cx={center(scene.start)[0]} cy={center(scene.start)[1]} r={CELL * 0.3} />
 	<circle
 		class="endpoint goal"
@@ -116,6 +124,11 @@
 		stroke-width: var(--viz-stroke-bold);
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+	.mark {
+		fill: var(--viz-endpoint);
+		stroke: var(--viz-ground);
+		stroke-width: var(--viz-stroke-thin);
 	}
 	.endpoint {
 		fill: var(--viz-endpoint);

@@ -260,6 +260,10 @@
 	.swatch.closed {
 		background: var(--viz-closed);
 	}
+	.swatch.mark {
+		background: var(--viz-endpoint);
+		transform: rotate(45deg) scale(0.7);
+	}
 	.swatch.backward {
 		background: var(--viz-backward);
 	}
