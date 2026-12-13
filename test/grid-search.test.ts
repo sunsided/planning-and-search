@@ -1,0 +1,89 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import * as hs from '@sunsided/heuristic-search';
+import crates from '../src/lib/data/crates.json' with { type: 'json' };
+import { GRIDS, RUNS, opening, program } from '../src/lib/search/grids.ts';
+import { solve } from '../src/lib/search/solve.ts';
+
+const released = crates.find((c) => c.name === 'heuristic-search')!.algorithms;
+const costOf = (summary: string) => Number(/cost ([\d,]+)/.exec(summary)?.[1].replace(/,/g, ''));
+const expansionsOf = (summary: string) =>
+	Number(/after ([\d,]+) expansion/.exec(summary)?.[1].replace(/,/g, ''));
+
+test('every run belongs to a released heuristic-search algorithm and stays small', () => {
+	for (const [slug, run] of Object.entries(RUNS)) {
+		assert.ok(released.includes(slug), slug);
+		for (const g of GRIDS) {
+			const { trace, summary } = solve(run, g);
+			assert.equal(trace.scene.kind, 'grid');
+			assert.ok(
+				trace.frames.length > 1 && trace.frames.length <= 102,
+				`${slug} on ${g.name} frames`
+			);
+			assert.ok(JSON.stringify(trace).length < 40_000, `${slug} on ${g.name} trace size`);
+			assert.ok(summary.endsWith('.'), slug);
+		}
+		assert.match(
+			solve(run, opening(run)).summary,
+			/^A path/,
+			`${slug} finds a path where it opens`
+		);
+	}
+});
+
+test('the searches keep their promises on every grid', () => {
+	for (const g of GRIDS) {
+		const best = costOf(solve(RUNS['dijkstras-algorithm'], g).summary);
+		const cost = (slug: string) => costOf(solve(RUNS[slug], g).summary);
+		for (const slug of [
+			'a-star',
+			'fringe-search',
+			'ida-star',
+			'rbfs',
+			'sma-star',
+			'lazysp',
+			'nbs',
+			'mm',
+			'dibbs',
+			'bae-star',
+			'bidirectional-dijkstra',
+			'ara-star',
+			'ana-star',
+			'beam-stack-search'
+		])
+			assert.equal(cost(slug), best, `${slug} on ${g.name} is optimal`);
+		for (const [slug, w] of [
+			['weighted-a-star', 3],
+			['focal-search', 2],
+			['ees', 2],
+			['dps', 2],
+			['mha-star', 4]
+		] as const)
+			assert.ok(cost(slug) <= w * best, `${slug} on ${g.name} keeps its bound`);
+	}
+	// On the grid a page opens with, A* expands fewer cells than Dijkstra, and greedy search
+	// finds a worse path.
+	const mud = GRIDS[0];
+	assert.ok(
+		expansionsOf(solve(RUNS['a-star'], mud).summary) <
+			expansionsOf(solve(RUNS['dijkstras-algorithm'], mud).summary)
+	);
+	assert.ok(
+		costOf(solve(RUNS['greedy-best-first-search'], mud).summary) >
+			costOf(solve(RUNS['a-star'], mud).summary)
+	);
+});
+
+test('the programs of the pages run and find what the page shows', () => {
+	for (const [slug, run] of Object.entries(RUNS)) {
+		const g = opening(run);
+		const body = program(run, g).replace(/^import \{([^}]+)\} from .*$/m, 'const {$1} = lib;');
+		let result: { solution?: { cost: number }; stats: hs.Stats } | undefined;
+		new Function('lib', 'console', body)(hs, { log: (r: typeof result) => (result = r) });
+		const { summary } = solve(run, g);
+		assert.equal(result!.solution?.cost, costOf(summary), slug);
+		// The frames count the calls of successors; they show the search only while the
+		// package makes one call per expansion.
+		assert.equal(result!.stats.expanded, expansionsOf(summary), slug);
+	}
+});

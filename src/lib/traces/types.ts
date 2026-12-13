@@ -2,10 +2,11 @@
 // say what the algorithm knows at each step. The player draws all of them the same way:
 // open states, closed states, the state being expanded, and the path once there is one.
 //
-// Grid and plane traces come from small re-implementations on fixed toy instances
-// (src/lib/traces/*.ts); issue #1 is about taking them from the crates instead. Multi-agent
-// plans and the populations of optimizers already do: the crates themselves compute them
-// (src/lib/mapf/, src/lib/evo/).
+// Plane traces come from a small re-implementation on a fixed toy instance
+// (src/lib/traces/plane.ts); issue #1 is about taking them from the crates instead. Grid
+// searches, multi-agent plans, connector routes and the populations of optimizers already do:
+// the crates themselves compute them (src/lib/search/, src/lib/mapf/, src/lib/routing/,
+// src/lib/evo/).
 
 /** A 4-connected grid; cells are numbered row-major, `y * width + x`. */
 export interface GridScene {
@@ -22,6 +23,8 @@ export interface GridScene {
 export interface GridFrame {
 	open: number[];
 	closed: number[];
+	/** Cells expanded from the goal, by a search from both ends. */
+	backward?: number[];
 	current: number | null;
 	path: number[];
 	note: string;

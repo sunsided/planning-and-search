@@ -76,7 +76,8 @@
 								regress: 'on formulas',
 								tune: 'evolving path planners',
 								plan: 'on plans for a truck',
-								diagram: 'routing connectors between boxes'
+								diagram: 'routing connectors between boxes',
+								search: 'on a small grid'
 							}[demo.task]}"
 						/>
 					{/if}

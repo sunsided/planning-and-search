@@ -35,6 +35,14 @@
 			height={CELL - 2}
 			rx="1"
 		/>{/each}
+	{#each frame.backward ?? [] as i (i)}<rect
+			class="backward"
+			x={xy(i)[0] + 1}
+			y={xy(i)[1] + 1}
+			width={CELL - 2}
+			height={CELL - 2}
+			rx="1"
+		/>{/each}
 	{#each frame.open as i (i)}<rect
 			class="open"
 			x={xy(i)[0] + 1}
@@ -88,6 +96,9 @@
 	}
 	.closed {
 		fill: var(--viz-closed);
+	}
+	.backward {
+		fill: var(--viz-backward);
 	}
 	.open {
 		fill: var(--viz-open);

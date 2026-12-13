@@ -260,6 +260,9 @@
 	.swatch.closed {
 		background: var(--viz-closed);
 	}
+	.swatch.backward {
+		background: var(--viz-backward);
+	}
 	.swatch.current {
 		box-shadow: inset 0 0 0 var(--viz-stroke) var(--viz-current);
 	}

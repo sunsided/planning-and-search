@@ -21,6 +21,8 @@ import { RUNS, opening } from '#lib/mapf/runs.js';
 import { solve } from '#lib/mapf/solve.js';
 import { RUNS as ROUTING, opening as diagramOf } from '#lib/routing/diagrams.js';
 import { solve as routeDiagram } from '#lib/routing/solve.js';
+import { RUNS as SEARCH, opening as gridOf } from '#lib/search/grids.js';
+import { solve as search } from '#lib/search/solve.js';
 import { CRATES, categoryOf } from '#lib/registry.js';
 import { TRACES, type Trace } from '#lib/traces/index.js';
 
@@ -105,6 +107,13 @@ function demos(slug: string): Demo[] {
 			evo({ task: 'tune', slug, run: PROGRAMMER, outcome: tune(PROGRAMMER, BUDGETS[0], 1) }),
 		slug === 'ga-over-sas-plus-plans' &&
 			evo({ task: 'plan', slug, run: SAS, outcome: plan(SAS, TASKS[0], 1) }),
+		!!SEARCH[slug] &&
+			evo({
+				task: 'search',
+				slug,
+				run: SEARCH[slug],
+				outcome: search(SEARCH[slug], gridOf(SEARCH[slug]))
+			}),
 		!!ROUTING[slug] &&
 			evo({
 				task: 'diagram',

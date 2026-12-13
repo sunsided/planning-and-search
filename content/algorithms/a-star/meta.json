@@ -20,5 +20,5 @@
 			"source": "heuristic-search, src/best_first.rs: a_star and dijkstra run one engine; Dijkstra is the key g, A* the key g + h"
 		}
 	],
-	"trace": "grid/a-star"
+	"trace": null
 }

@@ -13,5 +13,5 @@
 		}
 	],
 	"lineage": [],
-	"trace": "grid/dijkstra"
+	"trace": null
 }

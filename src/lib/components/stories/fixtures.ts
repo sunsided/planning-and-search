@@ -34,12 +34,36 @@ import aStarListing from '../../../../content/algorithms/a-star/pseudocode.txt?r
 import aStarMeta from '../../../../content/algorithms/a-star/meta.json';
 import { parse as parsePseudo } from '#lib/pseudo.js';
 import { TRACES } from '#lib/traces/index.js';
+import type { GridFrame, Trace } from '#lib/traces/types.js';
+
+// A made-up search along the middle row of a small grid, so that stories need no WebAssembly;
+// the site takes its grid searches from heuristic-search.
+const cells = Array.from({ length: 9 }, (_, x) => 19 + x);
+const gridTrace: Trace = {
+	scene: {
+		kind: 'grid',
+		width: 12,
+		height: 5,
+		walls: [5, 17, 41, 53],
+		costs: [[31, 4]],
+		start: 18,
+		goal: 28
+	},
+	frames: cells.map((c, k): GridFrame => ({
+		open: [c + 1, c - 12, c + 12],
+		closed: cells.slice(0, k),
+		current: k === cells.length - 1 ? null : c,
+		path: k === cells.length - 1 ? [18, ...cells, 28] : [],
+		note: k === cells.length - 1 ? 'A path of cost 10.' : `Expansion ${k + 1}.`
+	})),
+	legend: 'A made-up search on a small grid.'
+};
 
 /** The A* pilot page's content, as the server assembles it. */
 export const aStar = {
 	listing: parsePseudo(aStarListing),
 	papers: aStarMeta.papers as import('#lib/algorithm-meta.js').Paper[],
-	gridTrace: TRACES['grid/a-star'](),
+	gridTrace,
 	planeTrace: TRACES['plane/rrt-star']()
 };
 

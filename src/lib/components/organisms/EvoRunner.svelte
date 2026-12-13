@@ -5,10 +5,12 @@
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
 	import type { RoutingRun } from '#lib/routing/diagrams.js';
+	import type { SearchRun } from '#lib/search/grids.js';
 
 	/** What a page runs: an optimizer on a function, a controller steering a robot, a search for
 	 * the best compromises between two costs, the genetic algorithm on paths, tours, programs or
-	 * plans, MAP-Elites, the evolutionary programmer, or a router of connectors between boxes. */
+	 * plans, MAP-Elites, the evolutionary programmer, a router of connectors between boxes, or
+	 * a search on a grid. */
 	export type Demo = { slug: string; outcome: Outcome } & (
 		| { task: 'optimize'; run: Run }
 		| { task: 'drive'; run: ControlRun }
@@ -18,6 +20,7 @@
 				run: GraphRun;
 		  }
 		| { task: 'diagram'; run: RoutingRun }
+		| { task: 'search'; run: SearchRun }
 	);
 </script>
 
@@ -40,11 +43,17 @@
 	import type { Request } from '#lib/evo/worker.js';
 	import { DIAGRAMS, opening, program as diagramProgram } from '#lib/routing/diagrams.js';
 	import type { Request as RoutingRequest } from '#lib/routing/worker.js';
+	import {
+		GRIDS as SEARCH_GRIDS,
+		opening as gridOf,
+		program as searchProgram
+	} from '#lib/search/grids.js';
+	import type { Request as SearchRequest } from '#lib/search/worker.js';
 	import { onDestroy } from 'svelte';
 	import TracePlayer from './TracePlayer.svelte';
 
 	/**
-	 * A run of evolutionary-planning or connector-routing on a choice of problems, with a seed
+	 * A run of evolutionary-planning, connector-routing or heuristic-search on a choice of problems, with a seed
 	 * of the reader's own where the run is random. It opens with the run the build made, with
 	 * seed 1; the package loads, in a worker, when the reader first picks another choice or
 	 * seed. A run takes at most about a second, so a choice starts it at once.
@@ -63,14 +72,21 @@
 			regress: TARGETS,
 			tune: BUDGETS,
 			plan: TASKS,
-			diagram: DIAGRAMS
+			diagram: DIAGRAMS,
+			search: SEARCH_GRIDS
 		}[demo.task]
 	);
 	// The page is keyed on the algorithm, so the choice it opens with only matters once.
 	// svelte-ignore state_referenced_locally
-	let choice = $state(demo.task === 'diagram' ? DIAGRAMS.indexOf(opening(demo.run)) : 0);
-	/** The routers are not random: no seed. */
-	const seeded = $derived(demo.task !== 'diagram');
+	let choice = $state(
+		demo.task === 'diagram'
+			? DIAGRAMS.indexOf(opening(demo.run))
+			: demo.task === 'search'
+				? SEARCH_GRIDS.indexOf(gridOf(demo.run))
+				: 0
+	);
+	/** The routers and the searches are not random: no seed. */
+	const seeded = $derived(demo.task !== 'diagram' && demo.task !== 'search');
 	let seed = $state(1);
 	let outcome: Outcome = $derived(demo.outcome);
 	let running = $state(false);
@@ -106,6 +122,8 @@
 				return sasProgram(demo.run, TASKS[choice], s);
 			case 'diagram':
 				return diagramProgram(demo.run, DIAGRAMS[choice]);
+			case 'search':
+				return searchProgram(demo.run, SEARCH_GRIDS[choice]);
 			default:
 				return optimizeProgram(demo.run, PROBLEMS[choice], s);
 		}
@@ -116,11 +134,13 @@
 		failure = '';
 		running = true;
 		if (!worker) {
-			// Two literal URLs, so that Vite bundles each worker with its own package.
+			// Literal URLs, so that Vite bundles each worker with its own package.
 			worker =
 				demo.task === 'diagram'
 					? new Worker(new URL('../../routing/worker.ts', import.meta.url), { type: 'module' })
-					: new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
+					: demo.task === 'search'
+						? new Worker(new URL('../../search/worker.ts', import.meta.url), { type: 'module' })
+						: new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
 			worker.onmessage = ({
 				data
 			}: MessageEvent<{ id: number } & ({ outcome: Outcome } | { error: string })>) => {
@@ -136,8 +156,8 @@
 				worker = undefined;
 			};
 		}
-		const request: Request | RoutingRequest =
-			demo.task === 'diagram'
+		const request: Request | RoutingRequest | SearchRequest =
+			demo.task === 'diagram' || demo.task === 'search'
 				? { id: ++asked, slug: demo.slug, choice }
 				: { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
 		worker.postMessage(request);
@@ -165,7 +185,8 @@
 				regress: 'Formulas to find',
 				tune: 'Budgets of paths',
 				plan: 'Planning tasks',
-				diagram: 'Diagrams'
+				diagram: 'Diagrams',
+				search: 'Grids to search'
 			}[demo.task]}
 		>
 			{#each choices as c, i (c.name)}

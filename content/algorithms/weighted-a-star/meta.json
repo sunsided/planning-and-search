@@ -20,5 +20,5 @@
 			"source": "heuristic-search, src/best_first.rs: \"Weighted A*: A* ordered by g + w * h\"; \"Weight Weight::ONE is plain A*\""
 		}
 	],
-	"trace": "grid/weighted-a-star"
+	"trace": null
 }
