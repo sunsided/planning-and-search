@@ -4,13 +4,14 @@
 	import type { GraphRun } from '#lib/evo/graphs.js';
 	import type { Outcome } from '#lib/evo/solve.js';
 	import type { Run } from '#lib/evo/runs.js';
+	import type { GameRun } from '#lib/games/games.js';
 	import type { RoutingRun } from '#lib/routing/diagrams.js';
 	import type { SearchRun } from '#lib/search/grids.js';
 
 	/** What a page runs: an optimizer on a function, a controller steering a robot, a search for
 	 * the best compromises between two costs, the genetic algorithm on paths, tours, programs or
-	 * plans, MAP-Elites, the evolutionary programmer, a router of connectors between boxes, or
-	 * a search on a grid. */
+	 * plans, MAP-Elites, the evolutionary programmer, a router of connectors between boxes, a
+	 * search on a grid, or a search for the best move of a game. */
 	export type Demo = { slug: string; outcome: Outcome } & (
 		| { task: 'optimize'; run: Run }
 		| { task: 'drive'; run: ControlRun }
@@ -21,6 +22,7 @@
 		  }
 		| { task: 'diagram'; run: RoutingRun }
 		| { task: 'search'; run: SearchRun }
+		| { task: 'game'; run: GameRun }
 	);
 </script>
 
@@ -41,6 +43,8 @@
 	} from '#lib/evo/programs.js';
 	import { PROBLEMS, program as optimizeProgram } from '#lib/evo/runs.js';
 	import type { Request } from '#lib/evo/worker.js';
+	import { opening as gameOf, program as gameProgram, settingsOf } from '#lib/games/games.js';
+	import type { Request as GameRequest } from '#lib/games/worker.js';
 	import { DIAGRAMS, opening, program as diagramProgram } from '#lib/routing/diagrams.js';
 	import type { Request as RoutingRequest } from '#lib/routing/worker.js';
 	import {
@@ -53,8 +57,8 @@
 	import TracePlayer from './TracePlayer.svelte';
 
 	/**
-	 * A run of evolutionary-planning, connector-routing or heuristic-search on a choice of problems, with a seed
-	 * of the reader's own where the run is random. It opens with the run the build made, with
+	 * A run of evolutionary-planning, connector-routing, heuristic-search or game-tree-search on
+	 * a choice of problems, with a seed of the reader's own where the run is random. It opens with the run the build made, with
 	 * seed 1; the package loads, in a worker, when the reader first picks another choice or
 	 * seed. A run takes at most about a second, so a choice starts it at once.
 	 */
@@ -73,7 +77,8 @@
 			tune: BUDGETS,
 			plan: TASKS,
 			diagram: DIAGRAMS,
-			search: SEARCH_GRIDS
+			search: SEARCH_GRIDS,
+			game: demo.task === 'game' ? settingsOf(demo.run) : []
 		}[demo.task]
 	);
 	// The page is keyed on the algorithm, so the choice it opens with only matters once.
@@ -83,10 +88,14 @@
 			? DIAGRAMS.indexOf(opening(demo.run))
 			: demo.task === 'search'
 				? SEARCH_GRIDS.indexOf(gridOf(demo.run))
-				: 0
+				: demo.task === 'game'
+					? settingsOf(demo.run).indexOf(gameOf(demo.run))
+					: 0
 	);
-	/** The routers and the searches are not random: no seed. */
-	const seeded = $derived(demo.task !== 'diagram' && demo.task !== 'search');
+	/** The routers, the searches on grids and most searches of games are not random: no seed. */
+	const seeded = $derived(
+		demo.task === 'game' ? !!demo.run.seeded : demo.task !== 'diagram' && demo.task !== 'search'
+	);
 	let seed = $state(1);
 	let outcome: Outcome = $derived(demo.outcome);
 	let running = $state(false);
@@ -124,6 +133,8 @@
 				return diagramProgram(demo.run, DIAGRAMS[choice]);
 			case 'search':
 				return searchProgram(demo.run, SEARCH_GRIDS[choice]);
+			case 'game':
+				return gameProgram(demo.run, settingsOf(demo.run)[choice], s);
 			default:
 				return optimizeProgram(demo.run, PROBLEMS[choice], s);
 		}
@@ -140,7 +151,9 @@
 					? new Worker(new URL('../../routing/worker.ts', import.meta.url), { type: 'module' })
 					: demo.task === 'search'
 						? new Worker(new URL('../../search/worker.ts', import.meta.url), { type: 'module' })
-						: new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
+						: demo.task === 'game'
+							? new Worker(new URL('../../games/worker.ts', import.meta.url), { type: 'module' })
+							: new Worker(new URL('../../evo/worker.ts', import.meta.url), { type: 'module' });
 			worker.onmessage = ({
 				data
 			}: MessageEvent<{ id: number } & ({ outcome: Outcome } | { error: string })>) => {
@@ -156,10 +169,12 @@
 				worker = undefined;
 			};
 		}
-		const request: Request | RoutingRequest | SearchRequest =
+		const request: Request | RoutingRequest | SearchRequest | GameRequest =
 			demo.task === 'diagram' || demo.task === 'search'
 				? { id: ++asked, slug: demo.slug, choice }
-				: { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
+				: demo.task === 'game'
+					? { id: ++asked, slug: demo.slug, choice, seed }
+					: { id: ++asked, task: demo.task, slug: demo.slug, choice, seed };
 		worker.postMessage(request);
 	}
 	function pick(i: number) {
@@ -186,7 +201,8 @@
 				tune: 'Budgets of paths',
 				plan: 'Planning tasks',
 				diagram: 'Diagrams',
-				search: 'Grids to search'
+				search: 'Grids to search',
+				game: 'Games'
 			}[demo.task]}
 		>
 			{#each choices as c, i (c.name)}

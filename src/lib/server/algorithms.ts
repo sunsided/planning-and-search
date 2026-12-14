@@ -17,6 +17,8 @@ import { trade } from '#lib/evo/pareto.js';
 import { BUDGETS, ELITES, GP, NICHES, PROGRAMMER, SAS, TARGETS, TASKS } from '#lib/evo/programs.js';
 import { PROBLEMS, RUNS as EVO_RUNS } from '#lib/evo/runs.js';
 import { solve as optimize } from '#lib/evo/solve.js';
+import { RUNS as GAMES, opening as gameOf } from '#lib/games/games.js';
+import { solve as play } from '#lib/games/solve.js';
 import { RUNS, opening } from '#lib/mapf/runs.js';
 import { solve } from '#lib/mapf/solve.js';
 import { RUNS as ROUTING, opening as diagramOf } from '#lib/routing/diagrams.js';
@@ -113,6 +115,13 @@ function demos(slug: string): Demo[] {
 				slug,
 				run: SEARCH[slug],
 				outcome: search(SEARCH[slug], gridOf(SEARCH[slug]))
+			}),
+		!!GAMES[slug] &&
+			evo({
+				task: 'game',
+				slug,
+				run: GAMES[slug],
+				outcome: play(GAMES[slug], gameOf(GAMES[slug]), 1)
 			}),
 		!!ROUTING[slug] &&
 			evo({

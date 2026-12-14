@@ -3,6 +3,7 @@ import { PARETO } from '#lib/evo/fronts.js';
 import { TOUR } from '#lib/evo/graphs.js';
 import { ELITES, GP } from '#lib/evo/programs.js';
 import { RUNS } from '#lib/evo/runs.js';
+import { RUNS as GAMES } from '#lib/games/games.js';
 import { RUNS as ROUTING } from '#lib/routing/diagrams.js';
 import type {
 	ArchiveFrame,
@@ -278,5 +279,52 @@ export const GeneticProgramming: Story = {
 			}
 		},
 		label: 'Genetic programming on formulas'
+	}
+};
+
+/** Alpha-beta on a made-up tree of two moves. A game loads the real run. */
+export const AlphaBeta: Story = {
+	args: {
+		demo: {
+			task: 'game',
+			slug: 'alpha-beta-pruning',
+			run: GAMES['alpha-beta-pruning'],
+			outcome: {
+				trace: {
+					scene: {
+						kind: 'tree',
+						nodes: [
+							{ x: 1.5, y: 0, parent: -1, side: 'max' },
+							{ x: 0.5, y: 1, parent: 0, side: 'min' },
+							{ x: 0, y: 2, parent: 1, side: 'max', value: '3' },
+							{ x: 1, y: 2, parent: 1, side: 'max', value: '5' },
+							{ x: 2.5, y: 1, parent: 0, side: 'min' },
+							{ x: 2, y: 2, parent: 4, side: 'max', value: '2' },
+							{ x: 3, y: 2, parent: 4, side: 'max', value: '9' }
+						],
+						leaves: 4,
+						depth: 2
+					},
+					frames: [
+						{ marks: 'vvvv...', labels: [], current: 3, path: [0, 1, 3], note: 'Score 5.' },
+						{ marks: 'vvvvvv.', labels: [], current: 5, path: [0, 4, 5], note: 'Score 2.' },
+						{
+							marks: 'vvvvvv.',
+							labels: [
+								[0, '3'],
+								[1, '3'],
+								[4, '≤2']
+							],
+							current: null,
+							path: [0, 1, 2],
+							note: 'The last position cannot change the decision.'
+						}
+					],
+					legend: 'A made-up tree.'
+				},
+				summary: 'Not run yet.'
+			}
+		},
+		label: 'Alpha-beta pruning on the tree of a small game'
 	}
 };

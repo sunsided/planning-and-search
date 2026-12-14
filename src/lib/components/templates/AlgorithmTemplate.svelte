@@ -77,7 +77,8 @@
 								tune: 'evolving path planners',
 								plan: 'on plans for a truck',
 								diagram: 'routing connectors between boxes',
-								search: 'on a small grid'
+								search: 'on a small grid',
+								game: 'on the tree of a small game'
 							}[demo.task]}"
 						/>
 					{/if}

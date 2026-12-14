@@ -10,6 +10,7 @@
 	import ParetoView from '#lib/components/molecules/ParetoView.svelte';
 	import PopulationView from '#lib/components/molecules/PopulationView.svelte';
 	import TourView from '#lib/components/molecules/TourView.svelte';
+	import TreeView from '#lib/components/molecules/TreeView.svelte';
 	import type { Trace } from '#lib/traces/types.js';
 	import { onDestroy } from 'svelte';
 
@@ -56,7 +57,8 @@
 		diagram: 900,
 		archive: 220,
 		// A chart's frame may be a whole new program or plan to read.
-		chart: 600
+		chart: 600,
+		tree: 350
 	};
 	const KEY_LEGEND = $derived(
 		{
@@ -103,7 +105,12 @@
 				['best', 'crossing']
 			],
 			archive: [['cost', 'cost of the best in a cell, high to low']],
-			chart: [['plan', 'best so far']]
+			chart: [['plan', 'best so far']],
+			tree: [
+				['max', 'Max moves'],
+				['min', 'Min moves'],
+				['plan', 'line being searched']
+			]
 		}[trace.scene.kind]
 	);
 </script>
@@ -128,6 +135,8 @@
 			<ArchiveView scene={trace.scene} frame={frame as never} />
 		{:else if trace.scene.kind === 'chart'}
 			<ChartView scene={trace.scene} frame={frame as never} />
+		{:else if trace.scene.kind === 'tree'}
+			<TreeView scene={trace.scene} frame={frame as never} />
 		{:else}
 			<PlaneView scene={trace.scene} frame={frame as never} />
 		{/if}
@@ -325,6 +334,26 @@
 		block-size: 0.6em;
 		border-radius: 50%;
 		background: var(--viz-endpoint);
+	}
+	.swatch.max,
+	.swatch.min {
+		border-radius: 0;
+		background: var(--viz-agent-1);
+		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	}
+	.swatch.min {
+		background: var(--viz-agent-2);
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+	}
+	.swatch.chance {
+		border-radius: 50%;
+		background: var(--viz-agent-3);
+	}
+	.swatch.unseen {
+		box-shadow: inset 0 0 0 var(--viz-stroke-thin) var(--viz-tree);
+	}
+	.swatch.waiting {
+		box-shadow: inset 0 0 0 var(--viz-stroke) var(--viz-rewired);
 	}
 	.swatch.optimum {
 		inline-size: 0.6em;

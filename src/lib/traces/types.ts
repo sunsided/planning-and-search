@@ -4,9 +4,9 @@
 //
 // Plane traces come from a small re-implementation on a fixed toy instance
 // (src/lib/traces/plane.ts); issue #1 is about taking them from the crates instead. Grid
-// searches, multi-agent plans, connector routes and the populations of optimizers already do:
-// the crates themselves compute them (src/lib/search/, src/lib/mapf/, src/lib/routing/,
-// src/lib/evo/).
+// searches, multi-agent plans, connector routes, game trees and the populations of optimizers
+// already do: the crates themselves compute them (src/lib/search/, src/lib/mapf/,
+// src/lib/routing/, src/lib/games/, src/lib/evo/).
 
 /** A 4-connected grid; cells are numbered row-major, `y * width + x`. */
 export interface GridScene {
@@ -192,6 +192,36 @@ export interface ChartFrame {
 	note: string;
 }
 
+/**
+ * A game tree, or the tree that a Monte Carlo tree search grows. The root comes first, and
+ * every other node after its parent.
+ */
+export interface TreeScene {
+	kind: 'tree';
+	nodes: {
+		/** The place among `leaves` columns, and the moves from the root. */
+		x: number;
+		y: number;
+		/** The index of the parent, or -1 for the root. */
+		parent: number;
+		side: 'max' | 'min' | 'chance';
+		/** What the evaluation says, shown once the search has asked for it. */
+		value?: string;
+	}[];
+	leaves: number;
+	depth: number;
+}
+
+export interface TreeFrame {
+	/** A letter per node: `.` not visited, `v` visited, `t` answered by a table, `w` waiting for a value. */
+	marks: string;
+	/** Text under nodes, in place of their value: scores or numbers of visits. */
+	labels: [node: number, text: string][];
+	current: number | null;
+	path: number[];
+	note: string;
+}
+
 export type Trace = (
 	| { scene: GridScene; frames: GridFrame[] }
 	| { scene: PlaneScene; frames: PlaneFrame[] }
@@ -203,6 +233,7 @@ export type Trace = (
 	| { scene: DiagramScene; frames: DiagramFrame[] }
 	| { scene: ArchiveScene; frames: ArchiveFrame[] }
 	| { scene: ChartScene; frames: ChartFrame[] }
+	| { scene: TreeScene; frames: TreeFrame[] }
 ) & {
 	legend: string;
 	/** The swatches of the key, as class and text, where the kind's own do not fit. */
