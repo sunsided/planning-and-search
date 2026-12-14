@@ -256,7 +256,7 @@
 	},
 	{
 		"name": "game-tree-search",
-		"version": "0.2.5",
+		"version": "0.2.6",
 		"repo": "sunsided/game-tree-search",
 		"description": "Adversarial game-tree search for computer opponents in board, card and turn-based games: minimax, negamax, alpha-beta, principal variation search, MTD(f), iterative deepening with transposition tables, expectimax and Monte Carlo tree search",
 		"license": "MIT OR Apache-2.0",

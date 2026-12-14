@@ -26,6 +26,7 @@
 		"@storybook/sveltekit": "^10.6.8",
 		"@sunsided/connector-routing": "^0.3.0",
 		"@sunsided/evolutionary-planning": "^0.1.6",
+		"@sunsided/game-tree-search": "^0.2.6",
 		"@sunsided/heuristic-search": "^0.5.0",
 		"@sunsided/mapf-search": "^0.6.5",
 		"@sveltejs/adapter-static": "^4.0.1",
