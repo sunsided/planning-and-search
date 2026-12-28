@@ -3,7 +3,7 @@
 The overview site for the planning and search crates: one page per crate at
 `/crates/<name>/`, each pointing to the crate's repository, crates.io and docs.rs, grouped by
 topic on the front page. Static SvelteKit, prerendered and served from GitHub Pages at
-<https://sunsided.github.io/planning-and-search/>, with its design system in Storybook at
+<https://planningandsearch.rs/>, with its design system in Storybook at
 `/storybook/`.
 
 ## Working on it
