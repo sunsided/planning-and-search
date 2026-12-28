@@ -1,0 +1,38 @@
+algorithm Goal-Branching-LaCAM(agents, budget)
+  input: agents with starts and goals, budget
+  output: the best plan found, optimal for the sum of loss if the search ends by itself
+  STACK ← ⟨node(starts)⟩
+  while STACK ≠ ∅ and not exhausted(budget) do
+    n ← top(STACK)
+    if config(n) = goals or no successor of n is left then
+      update the best plan, or pop(STACK)      ▷ as in LaCAM*
+      continue
+    if BRANCHES(n) ≠ ∅ then
+      b ← pop(BRANCHES(n))
+      Q ← PIBT(n, HOLDS(n) ∪ {b})              ▷ the agent of b moves first
+      insert(n, Q, HOLDS(n) ∪ {b})
+      continue
+    C ← next-constraints(n)                    ▷ lazily, as in LaCAM
+    Q ← PIBT(n, HOLDS(n)) under C
+    if Q = nil then
+      continue
+    if C = ∅ and (Q was seen before or stalled(n)) then
+      BRANCHES(n) ← goal-branches(n)
+    insert(n, Q, HOLDS(n))
+    if BRANCHES(n) ≠ ∅ then
+      push(STACK, n)                           ▷ try the branches first
+  return the best plan
+function goal-branches(n)
+  B ← ∅
+  for each of the first 4 agents i that block another agent do
+    j ← the first agent that i blocks
+    for each of 3 free cells t near i do       ▷ the nearest of 32 distinct random ones
+      B ← B ∪ {(agent: i, target: t, blocked: j)}
+  return B
+procedure insert(n, Q, H)
+  if Q was seen before then
+    link and rewire, as in LaCAM*
+  else
+    m ← node(Q, parent: n)
+    HOLDS(m) ← the goals in H whose blocked agent has not got on
+    push(STACK, m)

@@ -1,0 +1,17 @@
+algorithm WrapMin(Z, ρ, W)
+  input: zonotope Z = ⟨c, G⟩ with p generators in n dimensions, order ρ ≥ 1, next map W
+  output: a zonotope that encloses Z and has at most ⌊ρ · n⌋ generators
+  if p ≤ ρ · n then
+    return Z
+  K, D ← kept and dropped generators         ▷ the same choice as Girard reduction
+  V ← right-singular-vectors(W)
+  U ← left-singular-vectors(D)               ▷ the box of PCA reduction
+  P ← left-singular-vectors(W · D)
+  R ← orthonormal-basis(Wᵀ · P)
+  T* ← argmin over T ∈ {I, V, U, R} of J(T)  ▷ I: the box of Girard reduction
+  r ← |T*ᵀ · D| · 1                          ▷ box radii along the columns of T*
+  B ← T* · diag(r)
+  return ⟨c, K ∪ columns(B)⟩
+function J(T)
+  w ← |W · T| · |Tᵀ · D| · 1                 ▷ half-widths of the box after W
+  return ∑ over i of log(ε + w_i)           ▷ ε guards against a width of zero

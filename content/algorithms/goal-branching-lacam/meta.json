@@ -1,0 +1,30 @@
+{
+	"description": "Goal-Branching LaCAM is LaCAM* for maps where most cells hold an agent and bottlenecks force some of them far out of the way. PIBT, which proposes the next configuration, moves every agent towards its goal and never proposes such a detour, so LaCAM* visits the same configurations again and again. Goal-Branching notices when it is stuck: the next configuration is known already (a *jam*), or the sum of distances to the goals has had no new minimum for 200 steps (a *stall*). It then finds the agents that block others and gives them *temporary goals*, by default near random free cells, and tries one more successor for each. A temporary goal ends when the blocked agent gets on, or after 64 steps. Configurations and costs stay as they are, so the search is still complete, and optimal for the sum of loss if it ends before its limit. On maps that LaCAM* solves already, its first plans tend to cost more.",
+	"papers": [
+		{
+			"authors": "Stephen Chang, Andy Li, Daniel Harabor, Peter J. Stuckey",
+			"title": "Goal-Branching LaCAM: Temporary Goals for Solving Dense Multi-Agent Pathfinding Problems",
+			"year": 2026,
+			"venue": "arXiv preprint",
+			"doi": null,
+			"arxiv": "2611.07528",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "lacam-star",
+			"name": null,
+			"relation": "builds-on",
+			"source": "mapf-search, src/lacam.rs: \"[`lacam_star`] that gives the agents in the way temporary goals when it gets stuck\""
+		},
+		{
+			"slug": "pibt",
+			"name": null,
+			"relation": "builds-on",
+			"source": "mapf-search, src/lacam/branching.rs: \"Temporary goals change only which successors PIBT proposes\""
+		}
+	],
+	"trace": null
+}

@@ -1,0 +1,31 @@
+algorithm CBS*(agents, objective)
+  input: agents with start and goal vertices, objective (sum of costs or makespan)
+  output: a conflict-free plan with the optimal objective value, or failure
+  GROUPS ← one group per agent
+  repeat
+    root ← node(∅)                             ▷ no constraints
+    for each group A in GROUPS do
+      root.plans[A] ← plan(A, ∅)               ▷ space-time A*, coupled for several agents
+      if root.plans[A] = nil then
+        return failure                         ▷ the instance has no solution
+    OPEN ← {root}
+    merged ← false
+    while OPEN ≠ ∅ and not merged do
+      n ← extract-min(OPEN)
+      c ← choose-conflict(n.plans)             ▷ between two groups
+      if c = nil then
+        return n.plans
+      if joint-loop(n, c) then
+        GROUPS ← merge(GROUPS, groups-of(c))
+        merged ← true                          ▷ start again
+      else
+        for each m in children(n, c) do        ▷ split and replan as in CBS
+          insert(OPEN, m)
+    if not merged then
+      return failure                           ▷ the tree ran empty
+  until false
+function joint-loop(n, c)
+  s ← the earliest split of the same conflict on the branch of n, before the time of c
+  if s = nil then
+    return false
+  return whether the agents of both groups repeat a joint configuration from time(s) to time(c)
