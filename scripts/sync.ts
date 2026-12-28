@@ -38,8 +38,7 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DATA = resolve(ROOT, 'src/lib/data');
-const USER_AGENT =
-	'planning-and-search-site-sync (+https://sunsided.github.io/planning-and-search/)';
+const USER_AGENT = 'planning-and-search-site-sync (+https://planningandsearch.rs/)';
 
 /** Published crates of a workspace that have no page here but are listed on one. */
 const SIBLINGS: Record<string, string[]> = {

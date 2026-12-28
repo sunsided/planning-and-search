@@ -1,10 +1,5 @@
-/** Where the site is served from; vite.config.ts takes the same value for `paths.base`. */
-export const BASE_PATH = '/planning-and-search';
-
-/** The site's public origin, for the absolute URLs link previews and the sitemap need. */
-export const ORIGIN = 'https://sunsided.github.io';
-
-export const SITE_URL = `${ORIGIN}${BASE_PATH}`;
+/** Where the site is served, for the absolute URLs link previews and the sitemap need. */
+export const SITE_URL = 'https://planningandsearch.rs';
 
 export const SITE_NAME = 'Planning & Search in Rust';
 

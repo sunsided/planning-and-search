@@ -9,7 +9,8 @@ name: Deploy
 # After a deploy that changed the site, the notify job tells IndexNow (Bing, Yandex and
 # others) about every sitemap URL and asks the Wayback Machine to archive the site.
 #
-# One-time setup: Settings → Pages → Source: GitHub Actions.
+# One-time setup: Settings → Pages → Source: GitHub Actions, and the custom domain
+# planningandsearch.rs.
 
 on:
   push:
@@ -45,7 +46,7 @@ jobs:
       # nothing new matches the live id, so search engines are not pinged for it.
       - id: deploy-id
         env:
-          SITE_URL: https://sunsided.github.io/planning-and-search
+          SITE_URL: https://planningandsearch.rs
         run: |
           id="$(git rev-parse HEAD) $(cat src/lib/data/*.json | sha256sum | cut -d' ' -f1)"
           live="$(curl -fsS --max-time 30 "$SITE_URL/deploy-id.txt" || true)"
@@ -75,9 +76,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     env:
-      SITE_URL: https://sunsided.github.io/planning-and-search
+      SITE_URL: https://planningandsearch.rs
       # Public by design: IndexNow reads it back from static/<key>.txt to prove ownership.
-      # A key below the host root may only submit URLs under its directory, as here.
       INDEXNOW_KEY: 53f6ce75220a1a41743ecd7ffacf52ee
     steps:
       - name: IndexNow
@@ -87,7 +87,7 @@ jobs:
           [ "$served" = "$INDEXNOW_KEY" ] || { echo "::error::key file does not hold the key"; exit 1; }
           curl -fsS --max-time 30 "$SITE_URL/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' |
             jq -R . | jq -s --arg key "$INDEXNOW_KEY" --arg loc "$SITE_URL/$INDEXNOW_KEY.txt" \
-              '{host: "sunsided.github.io", key: $key, keyLocation: $loc, urlList: .}' > body.json
+              '{host: "planningandsearch.rs", key: $key, keyLocation: $loc, urlList: .}' > body.json
           echo "Submitting $(jq '.urlList | length' body.json) URLs"
           # 200: received; 202: received, key check pending. Anything else fails the step.
           curl -sS --fail-with-body --max-time 60 -H 'Content-Type: application/json; charset=utf-8' \
