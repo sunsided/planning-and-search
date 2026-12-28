@@ -1,0 +1,20 @@
+algorithm MS-JPS(s₀, s-goal)
+  input: start cell s₀, goal cell s-goal of an 8-connected grid
+  output: a stream of routes, a cheapest path of each homotopy class, cheapest first
+  OPEN ← {path(s₀)}                            ▷ ordered by f = cost + octile distance to s-goal
+  PARKED ← ∅
+  k ← 1                                        ▷ the number of the route to find next
+  while OPEN ≠ ∅ do
+    p ← extract-min(OPEN)
+    (x, d) ← end(p)                            ▷ cell and arrival direction
+    if x = s-goal then
+      report p
+      k ← k + 1
+      for each state σ with a path in PARKED do
+        move the cheapest path to σ from PARKED to OPEN
+    else if expansions(x, d) = k then
+      insert(PARKED, p)                        ▷ not needed before the next route
+      continue
+    expansions(x, d) ← expansions(x, d) + 1
+    for each (y, e) in jump-successors(x, d) do    ▷ as in JPS
+      insert(OPEN, p extended by the jump to (y, e))   ▷ no check for duplicates
