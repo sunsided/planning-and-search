@@ -911,6 +911,21 @@
 		]
 	},
 	{
+		"slug": "cbs-star",
+		"name": "CBS*",
+		"aliases": ["Complete Conflict-Based Search"],
+		"kind": "search",
+		"refs": ["Yehoshua, Felner & Stern 2026"],
+		"implementations": [
+			{
+				"crate": "mapf-search",
+				"items": ["cbs_star", "cbs_star_with"],
+				"feature": null,
+				"summary": "Conflict-based search that ends on every instance: agents whose conflict only keeps coming back later are merged and planned jointly. Optimal for sum of costs or makespan, and it proves that an instance has no solution."
+			}
+		]
+	},
+	{
 		"slug": "cbs-ta",
 		"name": "CBS-TA",
 		"aliases": ["Conflict-Based Search with Task Assignment"],
@@ -1858,6 +1873,21 @@
 				"items": ["Diffusion"],
 				"feature": null,
 				"summary": "GLEAM's diffusion model: a structured population on a ring where every individual mates only within its deme of neighbours, counteracting premature convergence."
+			}
+		]
+	},
+	{
+		"slug": "goal-branching-lacam",
+		"name": "Goal-Branching LaCAM",
+		"aliases": ["GB-LaCAM"],
+		"kind": "search",
+		"refs": ["Chang et al. 2026"],
+		"implementations": [
+			{
+				"crate": "mapf-search",
+				"items": ["gb_lacam", "gb_lacam_with", "GbLacamConfig", "TargetRule"],
+				"feature": null,
+				"summary": "LaCAM* for very crowded maps with bottlenecks: when the search is stuck, agents in the way get temporary goals, each tried as one more successor. Anytime, and optimal for the sum of loss when it ends before its budget."
 			}
 		]
 	},
@@ -5094,6 +5124,21 @@
 				"items": ["whca_star", "WhcaConfig"],
 				"feature": null,
 				"summary": "Rounds of cooperative planning over a reservation window, executing the first steps of each plan, with the first agent rotating per round."
+			}
+		]
+	},
+	{
+		"slug": "wrapmin",
+		"name": "WrapMin",
+		"aliases": [],
+		"kind": "reachability",
+		"refs": ["Xie et al. 2026"],
+		"implementations": [
+			{
+				"crate": "polyzonotope",
+				"items": ["reduce_for"],
+				"feature": null,
+				"summary": "Order reduction that turns the box around the dropped generators so that it stays small after the linear map that comes next, for zonotopes and sparse polynomial zonotopes."
 			}
 		]
 	},

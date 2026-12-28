@@ -1,0 +1,24 @@
+{
+	"description": "CBS* is Conflict-Based Search that ends on every instance. CBS never ends on some instances without a solution, such as two agents that must swap in a corridor: each split only moves the same conflict to a later time. CBS* notices such a *joint loop*, where the agents repeat a joint configuration between two splits of the same conflict. It then merges the two agents, or the groups they already belong to, into one *group*, which a coupled A* plans jointly, and starts the search again. If a group has no joint plan, neither has the instance. The plan is optimal, for the sum of costs or the makespan, just as with CBS. Use it when an instance may have no solution, or when CBS runs until its limit; a joint search is exponential in the size of its group, so large groups stay hard.",
+	"papers": [
+		{
+			"authors": "Roi Yehoshua, Ariel Felner, Roni Stern",
+			"title": "Complete Conflict-Based Search for Multi-Agent Path Finding",
+			"year": 2026,
+			"venue": "arXiv preprint",
+			"doi": null,
+			"arxiv": "2612.24166",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "cbs",
+			"name": null,
+			"relation": "builds-on",
+			"source": "mapf-search, docs/design.md: \"It is the CBS search above with a partition of the agents into groups\""
+		}
+	],
+	"trace": null
+}

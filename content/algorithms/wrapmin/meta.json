@@ -1,0 +1,30 @@
+{
+	"description": "WrapMin reduces the number of generators of a *zonotope* or a polynomial zonotope just before a known linear map, such as the next layer of a neural network. Like Girard reduction it encloses the least important generators in a box, and the result contains every point of the original set. The box may be turned in any direction without a loss of soundness, and a box that looks small now can grow a lot when the map shears it. So WrapMin compares four boxes: the axis-aligned one, two turned to suit the map, and one along the principal axes of the dropped generators. It keeps the one with the smallest product of widths *after* the map. The axis-aligned box is always among them, so the chosen box is never worse than Girard's by that measure. This holds for one map only: over many short steps of a linear system it gains little.",
+	"papers": [
+		{
+			"authors": "Peng Xie, Yanliang Huang, Zhen Zhang, Sriram Sankaranarayanan, Amr Alanwar",
+			"title": "WrapMin: Adaptive Order Reduction for Neural-Network Verification",
+			"year": 2026,
+			"venue": "arXiv preprint",
+			"doi": null,
+			"arxiv": "2612.20655",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "girard-reduction",
+			"name": null,
+			"relation": "builds-on",
+			"source": "polyzonotope, src/zonotope.rs: \"Drops the same generators as [`reduce`](Self::reduce) and tries four boxes: the axis-aligned one, two turned to suit `next`, and one along the dropped generators.\""
+		},
+		{
+			"slug": "pca-reduction",
+			"name": null,
+			"relation": "builds-on",
+			"source": "polyzonotope, src/zonotope.rs: \"Without a known next map, the identity picks the smaller of the boxes of [`Reduction::Girard`] and [`Reduction::Pca`], by volume.\""
+		}
+	],
+	"trace": null
+}
