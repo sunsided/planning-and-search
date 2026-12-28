@@ -3266,6 +3266,21 @@
 		]
 	},
 	{
+		"slug": "multi-solution-jps",
+		"name": "Multi-Solution JPS",
+		"aliases": ["MS-JPS", "Multi-Solution Jump Point Search"],
+		"kind": "search",
+		"refs": ["Sui 2026"],
+		"implementations": [
+			{
+				"crate": "heuristic-search",
+				"items": ["JpsRoutes"],
+				"feature": null,
+				"summary": "The different ways around the obstacles of a uniform 8-connected grid, cheapest first, one per call: each is a cheapest path of its homotopy class, and the search can pause at a budget."
+			}
+		]
+	},
+	{
 		"slug": "muzero-search",
 		"name": "MuZero search",
 		"aliases": ["MCTS over a learned model", "MuZero planning"],

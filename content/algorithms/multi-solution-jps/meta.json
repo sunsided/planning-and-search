@@ -1,0 +1,24 @@
+{
+	"description": "Multi-Solution JPS (MS-JPS) finds the different ways from a start to a goal around the obstacles of a grid, cheapest first: through the gap, left of the building, right of it. Two paths count as the same way if one can be deformed into the other without crossing a blocked cell; they are *homotopic*. An ordinary search for the `k` shortest paths is of little use here, because most of its paths differ only in the order of their moves. The pruning rules of Jump Point Search leave exactly one path of each homotopy class, and it is a cheapest one. So MS-JPS is JPS that never merges two paths to the same cell and goes on after the goal. The paper bounds the work by a number of routes given in advance; the crate raises the bound with each route, so you ask for one more at any time, and the search ends even if the goal is out of reach. A full round around an obstacle is a way of its own, so a route may visit a cell twice. Use it to offer alternative routes or to spread agents over them; among many scattered single obstacles it is slow, and the routes hardly differ.",
+	"papers": [
+		{
+			"authors": "Taiquan Sui",
+			"title": "Homotopy-Class Enumeration with Multi-Solution Jump Point Search",
+			"year": 2026,
+			"venue": "arXiv preprint",
+			"doi": null,
+			"arxiv": "2612.36028",
+			"url": null,
+			"role": "introduces"
+		}
+	],
+	"lineage": [
+		{
+			"slug": "jump-point-search",
+			"name": null,
+			"relation": "builds-on",
+			"source": "heuristic-search, src/grid/jps/routes.rs: \"The pruning rules of JPS keep exactly one path of each homotopy class, and it is a cheapest one of its class.\""
+		}
+	],
+	"trace": null
+}
