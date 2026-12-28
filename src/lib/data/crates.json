@@ -796,7 +796,7 @@
 	},
 	{
 		"name": "polyzonotope",
-		"version": "0.5.0",
+		"version": "0.5.1",
 		"repo": "sunsided/polyzonotope",
 		"description": "Sparse polynomial zonotopes, zonotopes and interval boxes for set-based reachability analysis, no_std and optionally with outward rounding",
 		"license": "MIT OR Apache-2.0",
@@ -830,7 +830,7 @@
 				"text": "The crate is `no_std` with `alloc`, forbids `unsafe`, and with the `sound` feature rounds every enclosure outward, so its proofs hold in floating point too. Its main operations are cross-checked against [CORA](https://github.com/TUMcps/CORA), the MATLAB toolbox for reachability analysis."
 			}
 		],
-		"algorithms": ["girard-reduction", "pca-reduction", "zonotope-containment"],
+		"algorithms": ["girard-reduction", "pca-reduction", "wrapmin", "zonotope-containment"],
 		"about": "who"
 	},
 	{
