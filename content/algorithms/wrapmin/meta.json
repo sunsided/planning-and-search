@@ -22,8 +22,8 @@
 		{
 			"slug": "pca-reduction",
 			"name": null,
-			"relation": "builds-on",
-			"source": "polyzonotope, src/zonotope.rs: \"Without a known next map, the identity picks the smaller of the boxes of [`Reduction::Girard`] and [`Reduction::Pca`], by volume.\""
+			"relation": "combines",
+			"source": "polyzonotope, src/reduce/frame.rs: \"The candidates are the paper's: the right singular vectors of `w`, the left singular vectors of `g`, and `orth(wᵀ P)`\"; the left singular vectors of `g` are the axes of the PCA box"
 		}
 	],
 	"trace": null

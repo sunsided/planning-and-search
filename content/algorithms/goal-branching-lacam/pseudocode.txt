@@ -24,8 +24,9 @@ algorithm Goal-Branching-LaCAM(agents, budget)
   return the best plan
 function goal-branches(n)
   B ← ∅
-  for each of the first 4 pairs (i, j) where agent i blocks agent j do
-    for each of 3 free cells t near i do       ▷ the nearest of 32 random ones
+  for each of the first 4 agents i that block another agent do
+    j ← the first agent that i blocks
+    for each of 3 free cells t near i do       ▷ the nearest of 32 distinct random ones
       B ← B ∪ {(agent: i, target: t, blocked: j)}
   return B
 procedure insert(n, Q, H)
